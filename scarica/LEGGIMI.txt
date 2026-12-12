@@ -1,13 +1,15 @@
 Pulizia PC
 
-Windows dice che il file e' pericoloso perche' non ha una firma digitale.
+E' un'applicazione con finestra: si apre con un doppio clic su PuliziaPC.exe.
+
+Windows puo' dire che il file e' pericoloso perche' non ha una firma digitale.
 Non e' un virus: e' l'assenza della firma. Due modi per aprirlo:
 
 1) Clic destro su PuliziaPC.exe, poi Proprieta, in basso spunta Sblocca, poi OK.
 2) Se appare la schermata blu: Altre info, poi Esegui comunque.
 
 Impronta SHA-256 (deve essere uguale a quella del sito):
-f9a2ca56eefee254e24089cd87d75cfef5c7acbee3c31c9b446ecb229312f243
+e30e5810c002c1ac737fd4f9beba8aa67776e331e9cc25ed2f08449dd40329a4
 
 Il codice sorgente e' in PuliziaPC-sorgente.cs: puoi leggerlo tutto.
 Per compilartelo da solo usa build.ps1 nella cartella del codice.

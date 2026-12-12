@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pulizia PC — pulisci il disco, controlla i driver</title>
-<meta name="description" content="Strumento gratuito per Windows: elimina i file inutili e trova i driver vecchi. Non tocca i file di sistema.">
+<title>Pulizia PC — app per pulire il disco e aggiornare i driver</title>
+<meta name="description" content="App gratuita per Windows 10/11: cancella i file temporanei, trova i file non usati da un mese e aggiorna i driver. Non tocca i file di sistema.">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b1220'/><path d='M20 34l7 7 16-18' fill='none' stroke='%2345e0a0' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <style>
@@ -30,43 +30,45 @@ a{color:var(--blue)}
 h1,h2,h3{line-height:1.15;margin:0;letter-spacing:-.02em;text-wrap:balance}
 p{margin:0}
 
-/* Barra */
 header{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line)}
 .hrow{display:flex;align-items:center;gap:12px;min-height:60px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.01em}
 .brand svg{flex:none}
-.hnav{margin-left:auto;display:flex;gap:18px;font-size:14px}
+.hnav{margin-left:auto;display:flex;gap:16px;font-size:14px}
 .hnav a{color:var(--muted);text-decoration:none}
 .hnav a:hover{color:var(--ink)}
-@media(max-width:700px){.hnav{display:none}}
+@media(max-width:820px){.hnav{display:none}}
 
-/* Eroe */
-.hero{padding:64px 0 40px;display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center}
+.hero{padding:64px 0 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center}
 @media(max-width:880px){.hero{grid-template-columns:1fr;padding:40px 0 24px;gap:28px}}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mint);
   border:1px solid color-mix(in srgb,var(--mint) 40%,transparent);background:color-mix(in srgb,var(--mint) 10%,transparent);padding:5px 12px;border-radius:999px;margin-bottom:18px}
-h1{font-size:clamp(30px,5.2vw,50px);font-weight:800}
+h1{font-size:clamp(30px,4.9vw,47px);font-weight:800}
 h1 em{font-style:normal;background:linear-gradient(100deg,var(--mint),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{color:var(--muted);font-size:18px;margin-top:16px;max-width:52ch}
+.lead{color:var(--muted);font-size:17.5px;margin-top:16px;max-width:54ch}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:center}
 .btn{display:inline-flex;align-items:center;gap:10px;font-weight:650;font-size:15.5px;padding:14px 22px;border-radius:12px;text-decoration:none;
-  border:1px solid var(--line);background:var(--panel);color:var(--ink);transition:transform .12s,box-shadow .12s,border-color .12s}
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);transition:transform .12s,box-shadow .12s,border-color .12s;font-family:inherit;cursor:pointer}
 .btn:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--mint) 55%,var(--line))}
 .btn.primary{background:linear-gradient(160deg,#2ee59d,#12a6d8);color:#04140f;border-color:transparent;box-shadow:0 10px 28px -12px rgba(46,229,157,.75)}
 .btn.primary:hover{box-shadow:0 14px 34px -12px rgba(46,229,157,.9)}
-.btn small{display:block;font-weight:500;font-size:12px;opacity:.75}
+.btn small{display:block;font-weight:500;font-size:12px;opacity:.72}
 .fine{font-size:13px;color:var(--muted);margin-top:14px}
 .fine code{font-family:var(--mono);font-size:12px;background:var(--panel2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;word-break:break-all}
 
 /* Finestra finta */
-.mock{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel2);box-shadow:0 30px 70px -35px rgba(0,0,0,.8)}
-.mock .bar{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+.mock{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);box-shadow:0 30px 70px -35px rgba(0,0,0,.8)}
+.mock .bar{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--panel2)}
 .mock .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
 .mock .bar span{margin-left:6px;font:12px var(--mono);color:var(--muted)}
-.mock pre{margin:0;padding:16px;font:12.5px/1.75 var(--mono);color:#c8d8f0;overflow-x:auto;white-space:pre}
-.mock .g{color:var(--mint)}.mock .b{color:var(--blue)}.mock .y{color:var(--amber)}.mock .m{color:#7d90ae}
+.win{padding:16px 16px 18px}
+.wtitle{font-weight:800;font-size:19px;letter-spacing:-.02em}
+.wsub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+.wbtns{display:flex;gap:6px;margin:14px 0 12px}
+.wbtns span{flex:1;text-align:center;font-size:11px;font-weight:700;padding:9px 2px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+.wlog{font:11.5px/1.75 var(--mono);color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;white-space:pre-wrap}
+.mock .g{color:var(--mint)}.mock .b{color:var(--blue)}.mock .y{color:var(--amber)}.mock .m{color:var(--muted)}
 
-/* Sezioni */
 section{padding:54px 0;border-top:1px solid var(--line)}
 h2{font-size:clamp(23px,3.4vw,31px);font-weight:750}
 .sub{color:var(--muted);margin-top:10px;max-width:62ch}
@@ -77,7 +79,7 @@ h2{font-size:clamp(23px,3.4vw,31px);font-weight:750}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
 .card h3{font-size:17px;display:flex;align-items:center;gap:9px}
 .card p{color:var(--muted);font-size:14.5px;margin-top:8px}
-.ico{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--mint) 16%,transparent);border:1px solid color-mix(in srgb,var(--mint) 35%,transparent)}
+.ico{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--mint) 16%,transparent);border:1px solid color-mix(in srgb,var(--mint) 35%,transparent);font-size:13px;font-weight:700}
 .ico.b{background:color-mix(in srgb,var(--blue) 16%,transparent);border-color:color-mix(in srgb,var(--blue) 35%,transparent)}
 .ico.y{background:color-mix(in srgb,var(--amber) 16%,transparent);border-color:color-mix(in srgb,var(--amber) 35%,transparent)}
 
@@ -129,7 +131,7 @@ footer a{color:var(--muted)}
       <a href="#cosa">Cosa fa</a>
       <a href="#sicurezza">Cosa non tocca</a>
       <a href="#driver">Driver</a>
-      <a href="#android">Android</a>
+      <a href="#come">Come si usa</a>
       <a href="#avviso">Avviso</a>
       <a href="#scarica">Scarica</a>
     </nav>
@@ -140,9 +142,9 @@ footer a{color:var(--muted)}
 
 <div class="wrap hero">
   <div>
-    <span class="eyebrow">Windows 10 e 11 · gratis · nessuna installazione</span>
-    <h1>Svuota il disco.<br><em>Trova i driver vecchi.</em></h1>
-    <p class="lead">Un solo file <code>.exe</code>: libera il disco, trova i file che non usi da più di un mese e aggiorna i driver. Alla fine ti chiede se riavviare. I file di sistema restano dove sono.</p>
+    <span class="eyebrow">Windows 10 e 11 · app con finestra · gratis</span>
+    <h1>Svuota il disco.<br><em>Trova i file dimenticati.</em></h1>
+    <p class="lead">Un'app con quattro pulsanti: Analizza, Pulisci, File vecchi, Driver. Si crea una volta sola da un file di testo, poi si apre con un doppio clic come qualsiasi programma. I file di sistema restano dove sono.</p>
     <div class="cta">
       <a class="btn primary" href="PuliziaPC.ps1" download>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 19h16"/></svg>
@@ -150,51 +152,45 @@ footer a{color:var(--muted)}
       </a>
       <a class="btn" href="#come">Come si usa</a>
     </div>
-    <p class="fine">SHA-256: <code>f9a2ca56eefee254e24089cd87d75cfef5c7acbee3c31c9b446ecb229312f243</code></p>
+    <p class="fine">SHA-256: <code>e30e5810c002c1ac737fd4f9beba8aa67776e331e9cc25ed2f08449dd40329a4</code></p>
   </div>
 
   <div class="mock" aria-hidden="true">
-    <div class="bar"><i></i><i></i><i></i><span>PuliziaPC.exe</span></div>
-<pre><span class="m">Pulizia PC — versione 1.1</span>
-
-<span class="b">[1/6]</span> File temporanei utente      <span class="g">1.842 MB</span>
-<span class="b">[2/6]</span> Cache browser              <span class="g">  620 MB</span>
-<span class="b">[3/6]</span> Temporanei di Windows      <span class="g">  310 MB</span>
-<span class="b">[4/6]</span> Anteprime e icone         <span class="g">   94 MB</span>
-<span class="b">[5/6]</span> Aggiornamenti già installati<span class="g"> 1.205 MB</span>
-<span class="b">[6/6]</span> Cestino                   <span class="g">   37 MB</span>
+    <div class="bar"><i></i><i></i><i></i><span>Pulizia PC 2.0</span></div>
+    <div class="win">
+      <div class="wtitle">Pulizia PC</div>
+      <div class="wsub">Cancella solo i file che Windows rigenera. I file di sistema restano intatti.</div>
+      <div class="wbtns"><span>Analizza</span><span>Pulisci</span><span>File vecchi</span><span>Driver</span></div>
+      <div class="wlog"><span class="b">[1/6]</span> File temporanei utente   <span class="g">1.842 MB</span>
+<span class="b">[2/6]</span> Cache dei browser         <span class="g">620 MB</span>
+<span class="b">[3/6]</span> Temporanei di Windows     <span class="g">310 MB</span>
+<span class="b">[4/6]</span> Anteprime e icone          <span class="g">94 MB</span>
+<span class="b">[5/6]</span> Aggiornamenti             <span class="g">1.205 MB</span>
+<span class="b">[6/6]</span> Cestino                    <span class="g">37 MB</span>
 
 Totale liberabile: <span class="g">4.108 MB</span>
-File di sistema protetti: <span class="y">saltati</span>
-
-<span class="m">— DRIVER —</span>
-Aggiornamenti driver trovati: <span class="y">14</span>
- 1) Realtek - LAN - PCIe GBE Family Controller
- 2) Intel - System - 1914.12.0.1256
- 3) ASMedia - USB - 1.16.38.1
-
-<span class="m">Installo? (s/n)</span> s
-<span class="g">Installazione completata.</span>
-<span class="m">Riavvio adesso? (s/n)</span> _</pre>
+Driver trovati: <span class="y">14</span>
+Riavvio richiesto: <span class="m">sì</span></div>
+    </div>
   </div>
 </div>
 
 <section id="cosa">
   <div class="wrap">
     <h2>Cosa fa</h2>
-    <p class="sub">Tre compiti, uno alla volta, sempre dopo un elenco di cosa verrà toccato.</p>
+    <p class="sub">Quattro pulsanti, una cosa alla volta. Prima di cancellare, il programma chiede sempre conferma.</p>
     <div class="grid g3">
       <div class="card">
-        <h3><span class="ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#45e0a0" stroke-width="2.4" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></span>Pulisce</h3>
-        <p>Temporanei, cache dei browser, anteprime, cestino, aggiornamenti già installati. E i file che non apri da più di un mese, con il tuo permesso.</p>
+        <h3><span class="ico">1</span>Pulisce</h3>
+        <p>Temporanei, cache dei browser, anteprime, aggiornamenti già installati, cestino. Roba che Windows ricrea da solo.</p>
       </div>
       <div class="card">
-        <h3><span class="ico b"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5aa9ff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span>Aggiorna i driver</h3>
-        <p>Cerca gli aggiornamenti firmati dei driver e li installa da solo, dentro il programma. Alla fine chiede se riavviare.</p>
+        <h3><span class="ico b">2</span>File vecchi</h3>
+        <p>Trova i file che non apri e non usi da più di un mese. Puoi spostarli in una cartella <code>Da-controllare</code> oppure cancellarli.</p>
       </div>
       <div class="card">
-        <h3><span class="ico y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffc857" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>Non rompe nulla</h3>
-        <p>Prima di cancellare, ogni cartella passa un controllo. Se non è nella lista sicura, la salta.</p>
+        <h3><span class="ico y">3</span>Driver</h3>
+        <p>Cerca gli aggiornamenti firmati, li installa e alla fine chiede se riavviare il PC.</p>
       </div>
     </div>
   </div>
@@ -206,14 +202,14 @@ Aggiornamenti driver trovati: <span class="y">14</span>
     <p class="sub">Il programma ha una lista bianca chiusa. Tutto ciò che non è dentro la lista viene ignorato, anche se sembra spazzatura.</p>
     <div class="grid g2">
       <div class="card">
-        <h3><span class="ico y">Mai cancellati</span></h3>
+        <h3><span class="ico y">Mai toccati</span></h3>
         <ul class="list no">
           <li><b>Cartelle di Windows</b> — System32, SysWOW64, WinSxS, System</li>
           <li><b>Driver installati</b> — DriverStore e la cartella <span style="font-family:var(--mono);font-size:13px">INF</span></li>
-          <li><b>I tuoi file</b> — Documenti, Immagini, Video, Download, Desktop: solo dalla voce "File vecchi", dopo che vedi l'elenco e confermi</li>
           <li><b>Programmi installati</b> — Program Files e Program Files (x86)</li>
           <li><b>Registro e impostazioni</b> — il programma non scrive nel registro</li>
           <li><b>Partizioni e avvio</b> — nessuna modifica a boot, BCD o dischi</li>
+          <li><b>I tuoi documenti</b> — si toccano solo con il pulsante File vecchi, dopo un elenco e una conferma</li>
         </ul>
       </div>
       <div class="card">
@@ -240,11 +236,11 @@ Aggiornamenti driver trovati: <span class="y">14</span>
     <p class="sub">Qui serve chiarezza, perché è la parte che può fare danni.</p>
     <div class="grid g2">
       <div class="card">
-        <h3><span class="ico b">Cosa fa davvero</span></h3>
+        <h3><span class="ico b">Cosa fa</span></h3>
         <ul class="list">
           <li>Legge l'elenco dei dispositivi e dei driver installati</li>
           <li>Mostra nome, produttore, versione e data di ogni driver</li>
-          <li>Cerca gli aggiornamenti firmati e li installa dentro il programma</li>
+          <li>Cerca gli aggiornamenti firmati e li installa dentro l'app</li>
           <li>Alla fine chiede: riavvio adesso, sì o no</li>
         </ul>
       </div>
@@ -267,51 +263,48 @@ Aggiornamenti driver trovati: <span class="y">14</span>
 <section id="come">
   <div class="wrap">
     <h2>Come si usa</h2>
+    <p class="sub">Il primo passo serve una volta sola. Dopo, il programma si apre con un doppio clic.</p>
     <div class="steps">
       <div class="step">
         <div>
-          <h3>Scarica e apri il file</h3>
-          <p>Un doppio clic su <code>PuliziaPC.exe</code>. Non c'è un installer e non si aggiunge al menu Start. Se vuoi, mettilo sul Desktop e cancella il file quando hai finito.</p>
+          <h3>Crea il programma</h3>
+          <p>Scarica <code>PuliziaPC.ps1</code> e mettilo in una cartella, per esempio sul Desktop. <b>Non fare doppio clic</b>: il doppio clic apre il Blocco note, è normale. Apri il Prompt dei comandi in quella cartella (scrivi <code>cmd</code> nella barra del percorso) e incolla il comando qui sotto.</p>
+          <pre class="codebox">powershell -ExecutionPolicy Bypass -File PuliziaPC.ps1</pre>
+          <p style="margin-top:10px"><button class="btn" id="copia" type="button">Copia il comando</button></p>
         </div>
       </div>
       <div class="step">
         <div>
-          <h3>Scegli "Analizza"</h3>
-          <p>Il programma legge le dimensioni di ogni cartella della lista bianca. Non cancella niente in questa fase.</p>
+          <h3>Apri l'app</h3>
+          <p>Dopo pochi secondi hai <code>PuliziaPC.exe</code> accanto al file. Da questo momento: doppio clic su <code>PuliziaPC.exe</code> e si apre la finestra. Nessuna console nera, nessun comando da ricordare.</p>
         </div>
       </div>
       <div class="step">
         <div>
-          <h3>Scegli "Pulisci"</h3>
-          <p>Vedi di nuovo il totale e rispondi <code>s</code> per confermare. Per liberare anche <code>C:\Windows\Temp</code> e i file di Windows Update, apri il programma come amministratore: clic destro, "Esegui come amministratore".</p>
+          <h3>Analizza, poi Pulisci</h3>
+          <p>Analizza mostra quanto spazio puoi liberare e non tocca niente. Pulisci chiede conferma e poi cancella. Se vuoi pulire anche <code>C:\Windows\Temp</code> e i file di Windows Update, apri l'app con <b>Esegui come amministratore</b>.</p>
         </div>
       </div>
       <div class="step">
         <div>
-          <h3>Scegli "File vecchi"</h3>
-          <p>Elenca i file che non apri e non usi da più di un mese, o da quanti mesi scegli tu. Puoi spostarli in una cartella <code>Da-controllare</code>, oppure cancellarli: per cancellare devi scrivere <code>CANCELLA</code>.</p>
+          <h3>File vecchi</h3>
+          <p>Scegli da quanti mesi (1 = un mese). L'app elenca i file più grandi e ti chiede: spostare in <code>Da-controllare</code>, cancellare, o lasciare tutto.</p>
         </div>
       </div>
       <div class="step">
         <div>
-          <h3>Scegli "Driver"</h3>
-          <p>Cerca gli aggiornamenti firmati, li mostra e li installa se rispondi <code>s</code>. Serve l'amministratore: se non lo sei, il programma si riapre da solo con i permessi. Alla fine chiede se riavviare: rispondi <code>s</code> e il PC si riavvia dopo 15 secondi.</p>
+          <h3>Driver</h3>
+          <p>Cerca gli aggiornamenti firmati, mostra l'elenco e li installa se dici sì. Se serve l'amministratore, l'app si riapre da sola con i permessi. Alla fine chiede se riavviare: rispondi sì e il PC si riavvia dopo 15 secondi.</p>
         </div>
       </div>
     </div>
-    <div class="note danger" id="avviso">
-      <h3>Perché Windows e Chrome dicono "file pericoloso"</h3>
-      <p>Il file non ha una firma digitale. Windows e i browser si fidano dei file firmati: un <code>.exe</code> senza firma, preso da un sito nuovo, viene segnato come sospetto. Non vuol dire che c'è un virus: vuol dire che nessuno ha pagato la firma, che costa dai 200 € all'anno. Chrome blocca anche gli archivi <code>.zip</code> che contengono un <code>.exe</code>.</p>
-    </div>
-    <div class="note">
-      <h3>Se Chrome scrive "Download pericoloso bloccato"</h3>
-      <p>Chrome blocca i file che possono far partire un programma: <code>.exe</code>, e anche gli archivi <code>.zip</code> che ne contengono uno. Un file di testo non può far partire niente, quindi passa sempre. Tre strade, dalla più semplice:</p>
-      <ul class="list yes" style="margin-top:10px">
-        <li><b>Scarica <a href="PuliziaPC.ps1" download>PuliziaPC.ps1</a></b>: è un file di testo. Crea il programma sul tuo PC. Non si apre con un doppio clic: serve la riga di comando, spiegata <a href="#avviso">qui sotto</a>.</li>
-        <li><b>Scarica il <a href="scarica/PuliziaPC-sorgente.zip" download>codice (.zip)</a></b>: due file di testo, poi compili con un comando.</li>
-        <li><b>Il <a href="https://github.com/gattoitA-lab/pulizia-pc/releases">.exe già pronto</a></b> sta su GitHub Releases. Se Chrome lo blocca, apri il pannello dei download, clic sulla freccia accanto al file, poi <b>Conserva</b>. Se "Conserva" non c'è, usa una delle due strade sopra.</li>
-      </ul>
-    </div>
+  </div>
+</section>
+
+<section id="avviso">
+  <div class="wrap">
+    <h2>Perché Windows e Chrome dicono "file pericoloso"</h2>
+    <p class="sub">Il programma non ha una firma digitale. Windows e i browser si fidano dei file firmati: un file senza firma, preso da un sito nuovo, viene segnato come sospetto. Non vuol dire che c'è un virus: vuol dire che nessuno ha pagato la firma, che costa dai 200 € all'anno.</p>
     <div class="grid g3">
       <div class="card">
         <h3><span class="ico">1 · Sblocca il file</span></h3>
@@ -322,31 +315,17 @@ Aggiornamenti driver trovati: <span class="y">14</span>
         <p>Se appare la schermata blu "Windows ha protetto il PC": <b>Altre info</b>, poi <b>Esegui comunque</b>.</p>
       </div>
       <div class="card">
-        <h3><span class="ico y">3 · Compila in locale</span></h3>
-        <p>Un file di testo e un comando. Il programma nasce sul tuo PC, quindi nessun blocco e nessun avviso.</p>
+        <h3><span class="ico y">3 · Niente .exe</span></h3>
+        <p>Il file <code>.ps1</code> è testo: Chrome non lo blocca. Il programma viene creato sul tuo PC, quindi non ha nemmeno l'avviso di Windows.</p>
         <p style="margin-top:10px"><a class="btn primary" href="PuliziaPC.ps1" download>Scarica PuliziaPC.ps1</a></p>
-        <p style="margin-top:8px"><a class="btn" href="build.ps1" download>build.ps1 + Program.cs</a></p>
       </div>
     </div>
-    <div class="card" style="margin-top:16px">
-      <h3>Come compilare in locale</h3>
-      <p>Windows ha già il compilatore dentro. Non installi niente.</p>
-      <p style="margin-top:14px"><b>Modo rapido: un solo file</b></p>
-      <ul class="list yes" style="margin-top:8px">
-        <li>Metti <code>PuliziaPC.ps1</code> in una cartella, per esempio sul Desktop.</li>
-        <li><b>Non fare doppio clic.</b> Il doppio clic apre il Blocco note: è normale, Windows non esegue i file <code>.ps1</code> così.</li>
-        <li>Apri il Prompt dei comandi in quella cartella: scrivi <code>cmd</code> nella barra del percorso e premi Invio.</li>
-        <li>Incolla questa riga nel Prompt e premi Invio:</li>
-      </ul>
-      <pre class="codebox">powershell -ExecutionPolicy Bypass -File PuliziaPC.ps1</pre>
-      <p style="margin-top:10px"><button class="btn" id="copia" type="button">Copia il comando</button></p>
-      <p class="fine">Il programma esce nella stessa cartella, come <code>PuliziaPC.exe</code>. Poi chiede se aprirlo subito.</p>
-      <p style="margin-top:14px"><b>Modo con due file</b></p>
-      <ul class="list yes" style="margin-top:8px">
-        <li>Crea una cartella <code>PuliziaPC</code> con dentro una cartella <code>src</code>.</li>
-        <li>Metti <code>build.ps1</code> in <code>PuliziaPC</code> e <code>Program.cs</code> in <code>src</code>.</li>
-        <li>Apri il Prompt in <code>PuliziaPC</code> e scrivi <code>powershell -ExecutionPolicy Bypass -File build.ps1</code>.</li>
-        <li>Il programma esce in <code>scarica\PuliziaPC.exe</code>.</li>
+    <div class="note">
+      <h3>Se Chrome scrive "Download pericoloso bloccato"</h3>
+      <p>Chrome blocca i file che possono far partire un programma: <code>.exe</code> e anche gli archivi <code>.zip</code> che ne contengono uno. Il blocco dipende dalla reputazione del sito, non dal contenuto. Le altre strade:</p>
+      <ul class="list yes" style="margin-top:10px">
+        <li><b>Scarica il <a href="scarica/PuliziaPC-sorgente.zip" download>codice (.zip)</a></b>: due file di testo, poi compili con un comando.</li>
+        <li><b>Il <a href="https://github.com/gattoitA-lab/pulizia-pc/releases">.exe già pronto</a></b> sta su GitHub Releases. Se Chrome lo blocca, apri il pannello dei download, clic sulla freccia accanto al file, poi <b>Conserva</b>.</li>
       </ul>
     </div>
   </div>
@@ -355,17 +334,16 @@ Aggiornamenti driver trovati: <span class="y">14</span>
 <section id="scarica">
   <div class="wrap">
     <h2>Scarica</h2>
-    <p class="sub">Un file, nessuna dipendenza da installare. Serve Windows 10 o 11 con .NET Framework 4, che è già presente su tutti i PC aggiornati.</p>
+    <p class="sub">Windows 10 o 11 con .NET Framework 4, che è già presente su tutti i PC aggiornati. Nessuna installazione, nessun servizio che resta acceso.</p>
     <div class="grid g2">
       <div class="card">
         <h3><span class="ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#45e0a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg></span>Windows</h3>
         <p>Pulizia del disco, file vecchi e driver.</p>
         <p style="margin-top:14px"><a class="btn primary" href="PuliziaPC.ps1" download>Scarica PuliziaPC.ps1</a></p>
-        <p class="fine">Un file di testo. Lo esegui e crea il programma sul tuo PC: Chrome non lo blocca e Windows non mostra avvisi.</p>
+        <p class="fine">Un file di testo. Lo esegui e crea l'app sul tuo PC: Chrome non lo blocca e Windows non mostra avvisi.</p>
         <p style="margin-top:10px"><a class="btn" href="scarica/PuliziaPC-sorgente.zip" download>Scarica il codice (.zip)</a></p>
         <p style="margin-top:10px"><a class="btn" href="https://github.com/gattoitA-lab/pulizia-pc/releases/download/v1.2/PuliziaPC.exe">Scarica il .exe già pronto</a></p>
-        <p class="fine">Il <code>.exe</code> è su GitHub Releases. Chrome può bloccarlo: è senza firma.</p>
-        <p class="fine">SHA-256: <code>f9a2ca56eefee254e24089cd87d75cfef5c7acbee3c31c9b446ecb229312f243</code> · <a href="scarica/SHA256.txt">file SHA256.txt</a> · <a href="scarica/PuliziaPC-sorgente.cs">codice sorgente</a></p>
+        <p class="fine">SHA-256: <code>e30e5810c002c1ac737fd4f9beba8aa67776e331e9cc25ed2f08449dd40329a4</code> · <a href="scarica/SHA256.txt">file SHA256.txt</a> · <a href="scarica/PuliziaPC-sorgente.cs">codice sorgente</a></p>
       </div>
       <div class="card">
         <h3><span class="ico b">Android</span></h3>
@@ -401,12 +379,13 @@ Aggiornamenti driver trovati: <span class="y">14</span>
 <section id="faq">
   <div class="wrap">
     <h2>Domande</h2>
-    <details><summary>Il sito di GitHub Pages installa il programma da solo?</summary><div class="body"><p>No. Un sito web non può installare nulla sul tuo PC: i browser lo impediscono, per sicurezza. GitHub Pages ospita solo il file. Il download lo avvii tu, con un doppio clic. Un sito che "installa da solo" sarebbe un rischio, non una funzione.</p></div></details>
-    <details><summary>I driver si aggiornano dentro il programma?</summary><div class="body"><p>Sì. Il programma interroga il servizio Microsoft Update, lo stesso che usa Windows Update, ma senza aprire la sua finestra. Vede solo i driver firmati che Microsoft offre per il tuo PC, li scarica e li installa. Se il servizio non ha niente di nuovo, i driver più recenti stanno sul sito del produttore del PC.</p></div></details>
-    <details><summary>Il programma è firmato?</summary><div class="body"><p>No, non ha una firma digitale. Una firma costa dai 200 € all'anno. Senza firma, Windows mostra l'avviso di SmartScreen e il browser segnala il download. Le tre strade sono nella sezione <a href="#avviso">Avviso</a>. Il codice sorgente è pubblico: puoi leggerlo tutto in pochi minuti, sono circa 700 righe.</p></div></details>
-    <details><summary>Cosa succede se due programmi usano lo stesso file temporaneo?</summary><div class="body"><p>Il file è bloccato dal sistema. Il programma non insiste: lo salta, lo conta e va avanti. Nessun file viene forzato con metodi che possono corrompere il disco.</p></div></details>
-    <details><summary>Quanto spazio libera di solito?</summary><div class="body"><p>Dipende. Da 500 MB a 6 GB, di solito. La voce più grande è la cache di Windows Update dopo un aggiornamento di sistema importante. In Windows 11 esiste anche Impostazioni → Sistema → Archiviazione → Sensori, che fa una parte di questo lavoro: puoi usarlo al posto di questo programma, se preferisci.</p></div></details>
-    <details><summary>Il programma invia dati da qualche parte?</summary><div class="body"><p>No. Non fa nessuna richiesta di rete e non ha telemetria. Tutto avviene sul tuo PC e finisce quando chiudi la finestra.</p></div></details>
+    <details><summary>Il doppio clic su PuliziaPC.ps1 apre il Blocco note. È un errore?</summary><div class="body"><p>No. Windows non esegue i file <code>.ps1</code> con un doppio clic: li apre come testo. Serve una volta sola il comando nel Prompt. Dopo hai <code>PuliziaPC.exe</code>, e quello si apre con un doppio clic come ogni programma.</p></div></details>
+    <details><summary>Il sito di GitHub Pages installa il programma da solo?</summary><div class="body"><p>No. Un sito web non può installare nulla sul tuo PC: i browser lo impediscono, per sicurezza. Il programma lo crei tu, con il comando.</p></div></details>
+    <details><summary>I driver si aggiornano dentro l'app?</summary><div class="body"><p>Sì. L'app interroga il servizio Microsoft Update, lo stesso che usa Windows Update, ma senza aprire la sua finestra. Vede solo i driver firmati che Microsoft offre per il tuo PC, li scarica e li installa. Se il servizio non ha niente di nuovo, i driver più recenti stanno sul sito del produttore del PC.</p></div></details>
+    <details><summary>Il programma è firmato?</summary><div class="body"><p>No, non ha una firma digitale. Una firma costa dai 200 € all'anno. Senza firma, Windows mostra l'avviso di SmartScreen e il browser segnala il download. Le tre strade sono nella sezione <a href="#avviso">Avviso</a>. Il codice sorgente è pubblico: sono circa 800 righe.</p></div></details>
+    <details><summary>Cosa succede se un file temporaneo è in uso?</summary><div class="body"><p>Il file è bloccato dal sistema. Il programma non insiste: lo salta, lo conta e va avanti. Nessun file viene forzato con metodi che possono corrompere il disco.</p></div></details>
+    <details><summary>Quanto spazio libera di solito?</summary><div class="body"><p>Dipende. Da 500 MB a 6 GB, di solito. La voce più grande è la cache di Windows Update dopo un aggiornamento di sistema importante. In Windows 11 esiste anche Impostazioni → Sistema → Archiviazione → Sensori, che fa una parte di questo lavoro: puoi usarlo al posto di questa app, se preferisci.</p></div></details>
+    <details><summary>L'app invia dati da qualche parte?</summary><div class="body"><p>No. Si collega solo al servizio di aggiornamento di Windows, e solo quando premi il pulsante Driver. Non ha telemetria e non ha account.</p></div></details>
   </div>
 </section>
 
@@ -424,13 +403,5 @@ Aggiornamenti driver trovati: <span class="y">14</span>
   });
 })();
 </script>
-
-<div class="wrap">
-  <footer>
-    <span>Pulizia PC · strumento libero per Windows · nessun dato raccolto</span>
-    <span><a href="https://github.com/gattoitA-lab/pulizia-pc">Sorgente</a></span>
-  </footer>
-</div>
-
 </body>
 </html>

@@ -4,7 +4,11 @@
 #  Se hai fatto doppio clic e vedi questo testo nel Blocco
 #  note, e' normale: Windows non esegue i file .ps1 cosi'.
 #
-#  COME SI USA (30 secondi):
+#  Questo file serve UNA VOLTA SOLA: crea il programma.
+#  Dopo, il programma si apre con un doppio clic, come ogni
+#  altra applicazione, e non serve piu' il prompt.
+#
+#  COME SI USA (30 secondi, una volta sola):
 #   1. Tieni questo file in una cartella (va bene il Desktop).
 #   2. Apri il Prompt dei comandi in quella cartella: scrivi
 #      cmd nella barra del percorso, poi premi Invio.
@@ -13,7 +17,8 @@
 #      powershell -ExecutionPolicy Bypass -File PuliziaPC.ps1
 #
 #   4. Dopo pochi secondi hai PuliziaPC.exe nella stessa
-#      cartella. Il programma ti chiede se aprirlo subito.
+#      cartella. Da quel momento: doppio clic su PuliziaPC.exe
+#      e si apre la finestra del programma.
 #
 #  Da qui in giu' c'e' il codice. Non serve leggerlo.
 # ============================================================
@@ -42,7 +47,7 @@ $codice = @'
 $exe = Join-Path $qui "PuliziaPC.exe"
 Write-Host ""
 Write-Host "Compilo il programma..."
-& $csc /nologo /target:exe /platform:anycpu /optimize+ /codepage:65001 /r:System.Management.dll "/out:$exe" $sorgente
+& $csc /nologo /target:winexe /platform:anycpu /optimize+ /codepage:65001 /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$exe" $sorgente
 if ($LASTEXITCODE -ne 0) {
     Write-Host "Compilazione non riuscita."
     Read-Host "Premi Invio per chiudere"
@@ -57,5 +62,7 @@ Write-Host ""
 Write-Host "Il programma non ha una firma digitale: se Windows mostra un avviso,"
 Write-Host "scegli Altre info, poi Esegui comunque."
 Write-Host ""
+Write-Host "Da adesso in poi: doppio clic su PuliziaPC.exe e si apre la finestra."
+Write-Host ""
 $r = Read-Host "Apro il programma adesso? (s/n)"
-if ($r -eq "s" -or $r -eq "si" -or $r -eq "sì") { Start-Process $exe }
+if ($r -eq "s" -or $r -eq "si" -or $r -eq "sì" -or $r -eq "") { Start-Process $exe }

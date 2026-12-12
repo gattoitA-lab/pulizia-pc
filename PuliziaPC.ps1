@@ -4,7 +4,11 @@
 #  Se hai fatto doppio clic e vedi questo testo nel Blocco
 #  note, e' normale: Windows non esegue i file .ps1 cosi'.
 #
-#  COME SI USA (30 secondi):
+#  Questo file serve UNA VOLTA SOLA: crea il programma.
+#  Dopo, il programma si apre con un doppio clic, come ogni
+#  altra applicazione, e non serve piu' il prompt.
+#
+#  COME SI USA (30 secondi, una volta sola):
 #   1. Tieni questo file in una cartella (va bene il Desktop).
 #   2. Apri il Prompt dei comandi in quella cartella: scrivi
 #      cmd nella barra del percorso, poi premi Invio.
@@ -13,7 +17,8 @@
 #      powershell -ExecutionPolicy Bypass -File PuliziaPC.ps1
 #
 #   4. Dopo pochi secondi hai PuliziaPC.exe nella stessa
-#      cartella. Il programma ti chiede se aprirlo subito.
+#      cartella. Da quel momento: doppio clic su PuliziaPC.exe
+#      e si apre la finestra del programma.
 #
 #  Da qui in giu' c'e' il codice. Non serve leggerlo.
 # ============================================================
@@ -34,27 +39,34 @@ New-Item -ItemType Directory -Path $lavoro -Force | Out-Null
 $sorgente = Join-Path $lavoro "Program.cs"
 
 $codice = @'
-// Pulizia PC 1.0 — strumento da console per Windows 10/11.
-// Fa due cose: 1) cancella i file che Windows rigenera da solo; 2) elenca i driver vecchi.
-// Non scrive nel registro, non tocca file di sistema, non usa la rete.
+// Pulizia PC 2.0 - applicazione con finestra per Windows 10/11.
+// Fa tre cose:
+//   1. cancella i file che Windows rigenera da solo (temporanei, cache, cestino);
+//   2. elenca i file non usati da piu' di N mesi e li sposta o li cancella su richiesta;
+//   3. cerca e installa gli aggiornamenti firmati dei driver, poi chiede se riavviare.
+// Non scrive nel registro, non usa la rete se non per il servizio di aggiornamento,
+// e non tocca le cartelle di sistema (System32, WinSxS, DriverStore, Program Files).
 //
-// Compilazione: vedere build.ps1 (usa il compilatore .NET Framework 4 già presente in Windows).
+// Compilazione: build.ps1 (usa csc.exe di .NET Framework 4, gia' presente in Windows).
 
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Management;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
+using System.Windows.Forms;
 
 namespace PuliziaPC
 {
     internal static class Program
     {
-        private const string Versione = "1.2";
+        internal const string Versione = "2.0";
 
         // Se il percorso contiene una di queste stringhe, il file NON viene mai toccato.
         private static readonly string[] Blocchi = new string[]
@@ -62,25 +74,32 @@ namespace PuliziaPC
             "\\system32", "\\syswow64", "\\winsxs", "\\windows\\inf", "\\driverstore",
             "\\windows\\system", "\\windows\\servicing", "\\program files",
             "\\windows\\boot", "\\recovery", "\\perflogs", "\\system volume information",
-            "\\documents", "\\desktop", "\\downloads", "\\pictures", "\\videos", "\\music",
             "\\onedrive", "\\dropbox", "\\google drive",
             "\\appdata\\roaming\\microsoft\\protect", "\\appdata\\roaming\\microsoft\\crypto",
             "\\appdata\\roaming\\microsoft\\systemcertificates"
         };
 
-        private sealed class Categoria
+        [STAThread]
+        private static void Main()
+        {
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.Run(new Finestra());
+        }
+
+        // ---------------- Categorie di pulizia ----------------
+
+        internal sealed class Categoria
         {
             public string Nome = "";
             public List<string> Percorsi = new List<string>();
             public bool Admin;
-            public string Filtro = "";   // cancella solo i file che iniziano cosi'. Vuoto = tutti.
+            public string Filtro = "";
             public bool Cestino;
             public long Byte;
             public int FileTrovati;
             public bool Bloccata;
         }
-
-        private static List<Categoria> _cats;
 
         [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
         private static extern int SHEmptyRecycleBin(IntPtr hwnd, string radice, uint flag);
@@ -89,100 +108,22 @@ namespace PuliziaPC
         private const uint SHERB_NOPROGRESSUI = 0x2;
         private const uint SHERB_NOSOUND = 0x4;
 
-        private static void Main(string[] a)
-        {
-            try { Console.OutputEncoding = Encoding.UTF8; } catch { }
-            Console.Title = "Pulizia PC " + Versione;
+        private static List<Categoria> _cats;
 
-            if (a != null && a.Length > 0)
-            {
-                string primo = a[0].ToLowerInvariant();
-                if (primo == "--driver" || primo == "/driver") { AggiornaDriver(); return; }
-                if (primo == "--vecchi" || primo == "/vecchi") { VecchiFile(); return; }
-                if (primo == "--aiuto" || primo == "/?" || primo == "--help") { Aiuto(); return; }
-            }
-
-            Intestazione();
-            while (true)
-            {
-                Console.WriteLine();
-                Console.WriteLine("  1  Analizza il disco (non cancella niente)");
-                Console.WriteLine("  2  Pulisci i file temporanei");
-                Console.WriteLine("  3  File vecchi e dimenticati");
-                Console.WriteLine("  4  Driver: trova e aggiorna");
-                Console.WriteLine("  5  Esci");
-                Console.WriteLine();
-                Console.Write("Scegli: ");
-                string s = (Console.ReadLine() ?? "").Trim();
-                Console.WriteLine();
-
-                if (s == "1") { Analizza(); }
-                else if (s == "2") { Pulisci(); }
-                else if (s == "3") { VecchiFile(); }
-                else if (s == "4") { AggiornaDriver(); }
-                else if (s == "5" || s == "") { return; }
-                else { Console.WriteLine("Scrivi un numero da 1 a 5."); }
-            }
-        }
-
-        private static void Aiuto()
-        {
-            Console.WriteLine("Pulizia PC " + Versione);
-            Console.WriteLine("  (nessun argomento)  menu interattivo");
-            Console.WriteLine("  --driver            cerca e installa gli aggiornamenti dei driver");
-            Console.WriteLine("  --vecchi            cerca i file non usati da anni");
-            Console.WriteLine("  --aiuto             questo testo");
-        }
-
-        private static void Intestazione()
-        {
-            Console.WriteLine();
-            Console.WriteLine("  ===============================================");
-            Console.WriteLine("   PULIZIA PC " + Versione + "            (Windows 10 / 11)");
-            Console.WriteLine("  ===============================================");
-            Console.WriteLine("   Cancella solo cartelle temporanee, che Windows");
-            Console.WriteLine("   rigenera da solo. I file di sistema restano.");
-            if (!Admin())
-            {
-                Console.WriteLine();
-                Console.WriteLine("   [nota] Non sei amministratore: alcuni punti");
-                Console.WriteLine("   verranno saltati. Per pulire tutto: clic destro");
-                Console.WriteLine("   sull'exe, poi 'Esegui come amministratore'.");
-            }
-        }
-
-        private static bool Admin()
-        {
-            try
-            {
-                var id = System.Security.Principal.WindowsIdentity.GetCurrent();
-                var p = new System.Security.Principal.WindowsPrincipal(id);
-                return p.IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
-            }
-            catch { return false; }
-        }
-
-        private static string Env(string nome)
-        {
-            try { return Environment.GetEnvironmentVariable(nome) ?? ""; }
-            catch { return ""; }
-        }
-
-        private static List<Categoria> CostruisciCategorie()
+        internal static List<Categoria> CostruisciCategorie()
         {
             var lista = new List<Categoria>();
             string temp = Path.GetTempPath();
-            string local = Env("LOCALAPPDATA");
-            string windir = Env("WINDIR");
-            if (windir.Length == 0) windir = "C:\\Windows";
+            string local = Environment.GetEnvironmentVariable("LOCALAPPDATA") ?? "";
+            string windir = Environment.GetEnvironmentVariable("WINDIR") ?? "C:\\Windows";
 
             var c1 = new Categoria { Nome = "File temporanei utente" };
-            c1.Percorsi.Add(temp);
+            Aggiungi(c1.Percorsi, temp);
             if (local.Length > 0)
             {
-                c1.Percorsi.Add(Path.Combine(local, "Temp"));
-                c1.Percorsi.Add(Path.Combine(local, "CrashDumps"));
-                c1.Percorsi.Add(Path.Combine(local, "D3DSCache"));
+                Aggiungi(c1.Percorsi, Path.Combine(local, "Temp"));
+                Aggiungi(c1.Percorsi, Path.Combine(local, "CrashDumps"));
+                Aggiungi(c1.Percorsi, Path.Combine(local, "D3DSCache"));
             }
             lista.Add(c1);
 
@@ -201,38 +142,38 @@ namespace PuliziaPC
                 foreach (string b in basi)
                 {
                     if (!Directory.Exists(b)) continue;
-                    foreach (string prof in SicuroElencoCartelle(b))
+                    foreach (string prof in ElencoCartelle(b))
                     {
                         foreach (string n in nomi)
                         {
                             string p = Path.Combine(prof, n);
-                            if (Directory.Exists(p)) c2.Percorsi.Add(p);
+                            if (Directory.Exists(p)) Aggiungi(c2.Percorsi, p);
                         }
                     }
                 }
                 string ff = Path.Combine(local, "Mozilla\\Firefox\\Profiles");
                 if (Directory.Exists(ff))
                 {
-                    foreach (string prof in SicuroElencoCartelle(ff))
+                    foreach (string prof in ElencoCartelle(ff))
                     {
                         string p = Path.Combine(prof, "cache2");
-                        if (Directory.Exists(p)) c2.Percorsi.Add(p);
+                        if (Directory.Exists(p)) Aggiungi(c2.Percorsi, p);
                     }
                 }
             }
             lista.Add(c2);
 
             var c3 = new Categoria { Nome = "Temporanei di Windows", Admin = true };
-            c3.Percorsi.Add(Path.Combine(windir, "Temp"));
-            if (local.Length > 0) c3.Percorsi.Add(Path.Combine(local, "Microsoft\\Windows\\INetCache"));
+            Aggiungi(c3.Percorsi, Path.Combine(windir, "Temp"));
+            if (local.Length > 0) Aggiungi(c3.Percorsi, Path.Combine(local, "Microsoft\\Windows\\INetCache"));
             lista.Add(c3);
 
-            var c4 = new Categoria { Nome = "Anteprime e icone (cache)", Filtro = "cache" };
-            if (local.Length > 0) c4.Percorsi.Add(Path.Combine(local, "Microsoft\\Windows\\Explorer"));
+            var c4 = new Categoria { Nome = "Anteprime e icone", Filtro = "cache" };
+            if (local.Length > 0) Aggiungi(c4.Percorsi, Path.Combine(local, "Microsoft\\Windows\\Explorer"));
             lista.Add(c4);
 
             var c5 = new Categoria { Nome = "Aggiornamenti gia' installati", Admin = true };
-            c5.Percorsi.Add(Path.Combine(windir, "SoftwareDistribution\\Download"));
+            Aggiungi(c5.Percorsi, Path.Combine(windir, "SoftwareDistribution\\Download"));
             lista.Add(c5);
 
             var c6 = new Categoria { Nome = "Cestino", Cestino = true };
@@ -242,7 +183,17 @@ namespace PuliziaPC
             return lista;
         }
 
-        private static string[] SicuroElencoCartelle(string p)
+        private static void Aggiungi(List<string> lista, string percorso)
+        {
+            if (string.IsNullOrEmpty(percorso)) return;
+            foreach (string gia in lista)
+            {
+                if (string.Equals(gia, percorso, StringComparison.OrdinalIgnoreCase)) return;
+            }
+            lista.Add(percorso);
+        }
+
+        private static string[] ElencoCartelle(string p)
         {
             try { return Directory.GetDirectories(p); }
             catch { return new string[0]; }
@@ -250,7 +201,7 @@ namespace PuliziaPC
 
         // ---------------- Controllo di sicurezza ----------------
 
-        private static bool Consentito(string percorso)
+        internal static bool Consentito(string percorso)
         {
             string p;
             try { p = Path.GetFullPath(percorso).ToLowerInvariant(); }
@@ -278,83 +229,7 @@ namespace PuliziaPC
             return false;
         }
 
-        // ---------------- Analisi ----------------
-
-        private static void Analizza()
-        {
-            var cats = CostruisciCategorie();
-            Console.WriteLine("  Analizzo le cartelle temporanee...");
-            Console.WriteLine();
-            long totale = 0;
-            int i = 0;
-            foreach (Categoria c in cats)
-            {
-                i++;
-                Misura(c);
-                string dim = Formatta(c.Byte);
-                string extra = "";
-                if (c.Bloccata) extra = "  (serve amministratore)";
-                else extra = "  " + c.FileTrovati.ToString("N0", CultureInfo.InvariantCulture) + " file";
-                Console.WriteLine("  [" + i + "/" + cats.Count + "] " + Pad(c.Nome, 30) + " " + PadSinistra(dim, 10) + extra);
-                if (!c.Bloccata) totale += c.Byte;
-            }
-            Console.WriteLine();
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("  Totale liberabile: " + Formatta(totale));
-            Console.ResetColor();
-            Console.WriteLine("  I file di sistema non sono stati considerati.");
-        }
-
-        private static void Misura(Categoria c)
-        {
-            c.Byte = 0; c.FileTrovati = 0; c.Bloccata = false;
-
-            if (c.Cestino) { MisuraCestino(c); return; }
-
-            if (c.Admin && !Admin()) { c.Bloccata = true; return; }
-
-            foreach (string p in c.Percorsi)
-            {
-                if (!Directory.Exists(p)) continue;
-                if (!Consentito(p)) continue;
-                foreach (string f in FileRicorsivi(p))
-                {
-                    if (!Consentito(f)) continue;
-                    if (!PassaFiltro(c, f)) continue;
-                    try
-                    {
-                        var fi = new FileInfo(f);
-                        c.Byte += fi.Length;
-                        c.FileTrovati++;
-                    }
-                    catch { }
-                }
-            }
-        }
-
-        private static void MisuraCestino(Categoria c)
-        {
-            c.Byte = 0; c.FileTrovati = 0;
-            foreach (string drive in Environment.GetLogicalDrives())
-            {
-                string p = Path.Combine(drive, "$Recycle.Bin");
-                if (!Directory.Exists(p)) continue;
-                foreach (string f in FileRicorsivi(p))
-                {
-                    try { c.Byte += new FileInfo(f).Length; c.FileTrovati++; }
-                    catch { }
-                }
-            }
-        }
-
-        private static bool PassaFiltro(Categoria c, string file)
-        {
-            if (c.Filtro.Length == 0) return true;
-            string nome = Path.GetFileName(file).ToLowerInvariant();
-            return nome.StartsWith(c.Filtro, StringComparison.Ordinal);
-        }
-
-        private static IEnumerable<string> FileRicorsivi(string radice)
+        internal static IEnumerable<string> FileRicorsivi(string radice)
         {
             var pila = new Stack<string>();
             pila.Push(radice);
@@ -382,100 +257,90 @@ namespace PuliziaPC
             }
         }
 
-        // ---------------- Pulizia ----------------
-
-        private static void Pulisci()
+        internal static void Misura(Categoria c)
         {
-            var cats = CostruisciCategorie();
-            Console.WriteLine("  Analizzo prima di cancellare...");
-            Console.WriteLine();
-            long totale = 0;
-            foreach (Categoria c in cats)
+            c.Byte = 0; c.FileTrovati = 0; c.Bloccata = false;
+            if (c.Cestino) { MisuraCestino(c); return; }
+            if (c.Admin && !Admin()) { c.Bloccata = true; return; }
+
+            foreach (string p in c.Percorsi)
             {
-                Misura(c);
-                if (!c.Bloccata) totale += c.Byte;
-                string dim = Formatta(c.Byte);
-                Console.WriteLine("  " + Pad(c.Nome, 30) + " " + PadSinistra(dim, 10) + (c.Bloccata ? "  (serve amministratore)" : ""));
+                if (!Directory.Exists(p)) continue;
+                if (!Consentito(p)) continue;
+                foreach (string f in FileRicorsivi(p))
+                {
+                    if (!Consentito(f)) continue;
+                    if (!PassaFiltro(c, f)) continue;
+                    try
+                    {
+                        c.Byte += new FileInfo(f).Length;
+                        c.FileTrovati++;
+                    }
+                    catch { }
+                }
             }
-            Console.WriteLine();
-            Console.WriteLine("  Totale da liberare: " + Formatta(totale));
-            if (totale <= 0)
+        }
+
+        private static void MisuraCestino(Categoria c)
+        {
+            c.Byte = 0; c.FileTrovati = 0;
+            foreach (string drive in Environment.GetLogicalDrives())
             {
-                Console.WriteLine("  Non c'e' niente da cancellare.");
-                return;
+                string p = Path.Combine(drive, "$Recycle.Bin");
+                if (!Directory.Exists(p)) continue;
+                foreach (string f in FileRicorsivi(p))
+                {
+                    try { c.Byte += new FileInfo(f).Length; c.FileTrovati++; }
+                    catch { }
+                }
             }
-            Console.Write("  Cancello davvero? (s/n): ");
-            string r = (Console.ReadLine() ?? "").Trim().ToLowerInvariant();
-            if (r != "s" && r != "si" && r != "sì" && r != "y")
+        }
+
+        private static bool PassaFiltro(Categoria c, string file)
+        {
+            if (c.Filtro.Length == 0) return true;
+            return Path.GetFileName(file).ToLowerInvariant().StartsWith(c.Filtro, StringComparison.Ordinal);
+        }
+
+        internal static void PulisciCategoria(Categoria c, out long liberato, out int cancellati, out int inUso)
+        {
+            liberato = 0; cancellati = 0; inUso = 0;
+
+            if (c.Cestino)
             {
-                Console.WriteLine("  Nessun file cancellato.");
+                if (c.Byte <= 0) return;
+                try
+                {
+                    int esito = SHEmptyRecycleBin(IntPtr.Zero, null, SHERB_NOCONFIRMATION | SHERB_NOPROGRESSUI | SHERB_NOSOUND);
+                    if (esito == 0) liberato = c.Byte;
+                }
+                catch { }
                 return;
             }
 
-            Console.WriteLine();
-            long liberato = 0;
-            int ok = 0, ko = 0;
-            foreach (Categoria c in cats)
+            foreach (string p in c.Percorsi)
             {
-                if (c.Bloccata) continue;
-                if (c.Cestino)
+                if (!Directory.Exists(p)) continue;
+                if (!Consentito(p)) continue;
+                foreach (string f in FileRicorsivi(p))
                 {
-                    if (c.Byte > 0)
+                    if (!Consentito(f)) continue;
+                    if (!PassaFiltro(c, f)) continue;
+                    long peso = 0;
+                    try { peso = new FileInfo(f).Length; }
+                    catch { }
+                    try { File.SetAttributes(f, FileAttributes.Normal); }
+                    catch { }
+                    try
                     {
-                        try
-                        {
-                            int esito = SHEmptyRecycleBin(IntPtr.Zero, null, SHERB_NOCONFIRMATION | SHERB_NOPROGRESSUI | SHERB_NOSOUND);
-                            if (esito == 0) { liberato += c.Byte; Console.WriteLine("  " + Pad(c.Nome, 30) + " svuotato"); }
-                            else Console.WriteLine("  " + Pad(c.Nome, 30) + " saltato");
-                        }
-                        catch { Console.WriteLine("  " + Pad(c.Nome, 30) + " saltato"); }
+                        File.Delete(f);
+                        liberato += peso;
+                        cancellati++;
                     }
-                    continue;
+                    catch { inUso++; }
                 }
-                long prima = c.Byte;
-                int c1 = 0, c2 = 0;
-                foreach (string p in c.Percorsi)
-                {
-                    if (!Directory.Exists(p)) continue;
-                    if (!Consentito(p)) continue;
-                    foreach (string f in FileRicorsivi(p))
-                    {
-                        if (!Consentito(f)) continue;
-                        if (!PassaFiltro(c, f)) continue;
-                        long peso = 0;
-                        try { peso = new FileInfo(f).Length; } catch { }
-                        try
-                        {
-                            File.SetAttributes(f, FileAttributes.Normal);
-                        }
-                        catch { }
-                        try
-                        {
-                            File.Delete(f);
-                            liberato += peso;
-                            c1++;
-                        }
-                        catch
-                        {
-                            c2++;
-                        }
-                    }
-                    RimuoviCartelleVuote(p, 0);
-                }
-                ok += c1; ko += c2;
-                Console.WriteLine("  " + Pad(c.Nome, 30) + " " + PadSinistra(Formatta(prima), 10) + "  " + c1 + " cancellati, " + c2 + " in uso");
+                RimuoviCartelleVuote(p, 0);
             }
-
-            Console.WriteLine();
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("  Liberati " + Formatta(liberato) + " (" + ok + " file).");
-            Console.ResetColor();
-            if (ko > 0)
-            {
-                Console.WriteLine("  " + ko + " file erano in uso: sono stati saltati, non forzati.");
-            }
-            Console.WriteLine("  Niente e' stato toccato in Windows, System32, DriverStore");
-            Console.WriteLine("  e nelle tue cartelle personali.");
         }
 
         private static void RimuoviCartelleVuote(string radice, int livello)
@@ -490,318 +355,15 @@ namespace PuliziaPC
                 RimuoviCartelleVuote(s, livello + 1);
                 try
                 {
-                    if (Directory.GetFileSystemEntries(s).Length == 0)
-                    {
-                        Directory.Delete(s, false);
-                    }
+                    if (Directory.GetFileSystemEntries(s).Length == 0) Directory.Delete(s, false);
                 }
                 catch { }
             }
         }
 
-        // ---------------- Driver ----------------
+        // ---------------- File vecchi ----------------
 
-        private static void ControllaDriver()
-        {
-            Console.WriteLine("  Leggo l'elenco dei driver installati...");
-            Console.WriteLine();
-
-            var tutti = new List<DriverInfo>();
-            try
-            {
-                const string q = "SELECT DeviceName,Manufacturer,DriverVersion,DriverDate,DeviceClass " +
-                                 "FROM Win32_PnPSignedDriver WHERE DeviceName IS NOT NULL";
-                using (var cerca = new ManagementObjectSearcher(q))
-                {
-                    using (ManagementObjectCollection res = cerca.Get())
-                    {
-                        foreach (ManagementObject mo in res)
-                        {
-                            try
-                            {
-                                var d = new DriverInfo();
-                                d.Nome = Testo(mo, "DeviceName");
-                                d.Produttore = Testo(mo, "Manufacturer");
-                                d.Versione = Testo(mo, "DriverVersion");
-                                d.Classe = Testo(mo, "DeviceClass");
-                                string data = Testo(mo, "DriverDate");
-                                d.Data = DataDaWmi(data);
-                                if (d.Nome.Length == 0) continue;
-                                tutti.Add(d);
-                            }
-                            catch { }
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                Console.WriteLine("  Non riesco a leggere i driver: " + ex.Message);
-                Console.ResetColor();
-                Console.WriteLine("  Puoi vedere la stessa lista da Gestione attivita' ->");
-                Console.WriteLine("  Pannello di controllo -> Gestione dispositivi.");
-                return;
-            }
-
-            // Toglie i doppioni: lo stesso driver compare piu' volte.
-            var visti = new HashSet<string>();
-            var unici = new List<DriverInfo>();
-            foreach (DriverInfo d in tutti)
-            {
-                string k = d.Nome + "|" + d.Versione + "|" + d.Data.Ticks;
-                if (visti.Contains(k)) continue;
-                visti.Add(k);
-                unici.Add(d);
-            }
-
-            // I driver di Microsoft sono generici e seguono Windows Update:
-            // non ha senso segnalarli come vecchi. Interessano quelli del produttore.
-            int terze = 0, senzaData = 0;
-            var vecchi = new List<DriverInfo>();
-            DateTime limite = DateTime.Now.AddYears(-2);
-            foreach (DriverInfo d in unici)
-            {
-                if (!Terze(d)) continue;
-                terze++;
-                if (d.Data == DateTime.MinValue) { senzaData++; continue; }
-                if (d.Data < limite) vecchi.Add(d);
-            }
-            vecchi.Sort(delegate (DriverInfo a, DriverInfo b) { return a.Data.CompareTo(b.Data); });
-
-            Console.WriteLine("  Voci lette: " + tutti.Count + " | voci uniche: " + unici.Count);
-            Console.WriteLine("  Driver di terze parti (del produttore): " + terze);
-
-            Console.WriteLine();
-            if (vecchi.Count == 0)
-            {
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine("  Nessun driver di terze parti piu' vecchio di due anni.");
-                Console.ResetColor();
-                if (senzaData > 0)
-                {
-                    Console.WriteLine("  " + senzaData + " driver non dichiarano la data: non giudicabili.");
-                }
-            }
-            else
-            {
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                Console.WriteLine("  Driver del produttore piu' vecchi di due anni: " + vecchi.Count);
-                Console.ResetColor();
-                Console.WriteLine();
-                int mostrati = 0;
-                foreach (DriverInfo d in vecchi)
-                {
-                    if (mostrati >= 20) break;
-                    mostrati++;
-                    string data = d.Data.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
-                    Console.WriteLine("   - " + d.Nome);
-                    Console.WriteLine("     " + (d.Produttore.Length > 0 ? d.Produttore : "produttore ignoto")
-                        + " | ver " + (d.Versione.Length > 0 ? d.Versione : "?")
-                        + " | " + data);
-                }
-                if (vecchi.Count > mostrati)
-                {
-                    Console.WriteLine("   ... e altri " + (vecchi.Count - mostrati) + ".");
-                }
-                if (senzaData > 0)
-                {
-                    Console.WriteLine();
-                    Console.WriteLine("   (" + senzaData + " driver non dichiarano la data: non giudicabili.)");
-                }
-            }
-
-            Console.WriteLine();
-            Console.WriteLine("  Un driver vecchio non e' per forza un problema: se il");
-            Console.WriteLine("  dispositivo funziona, puo' restare cosi' per anni.");
-        }
-
-        // ---------------- Aggiornamento driver dentro il programma ----------------
-
-        private static void AggiornaDriver()
-        {
-            Console.WriteLine("  === DRIVER ===");
-            Console.WriteLine();
-            ControllaDriver();
-
-            Console.WriteLine();
-            Console.WriteLine("  Cerco gli aggiornamenti firmati dei driver.");
-            Console.WriteLine("  Tutto avviene qui dentro: non si apre nessuna finestra");
-            Console.WriteLine("  di Windows Update. La ricerca puo' richiedere un minuto.");
-            Console.WriteLine();
-
-            object sessione = null;
-            try { sessione = Crea("Microsoft.Update.Session"); }
-            catch { }
-            if (sessione == null)
-            {
-                Console.WriteLine("  Il servizio di aggiornamento non risponde su questo PC.");
-                return;
-            }
-
-            object elenco;
-            int quanti;
-            try
-            {
-                object cercatore = Chiama(sessione, "CreateUpdateSearcher");
-                object risultato = Chiama(cercatore, "Search", "IsInstalled=0 and Type='Driver'");
-                elenco = Proprieta(risultato, "Updates");
-                quanti = Convert.ToInt32(Proprieta(elenco, "Count"), CultureInfo.InvariantCulture);
-            }
-            catch (Exception ex)
-            {
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                Console.WriteLine("  Ricerca non riuscita: " + ex.Message);
-                Console.ResetColor();
-                return;
-            }
-
-            if (quanti == 0)
-            {
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine("  Nessun aggiornamento driver disponibile.");
-                Console.ResetColor();
-                Console.WriteLine("  I driver installati sono gli ultimi che il servizio");
-                Console.WriteLine("  Microsoft distribuisce per questo PC.");
-                return;
-            }
-
-            Console.ForegroundColor = ConsoleColor.Yellow;
-            Console.WriteLine("  Aggiornamenti driver trovati: " + quanti);
-            Console.ResetColor();
-            Console.WriteLine();
-
-            var daFare = new List<object>();
-            for (int i = 0; i < quanti; i++)
-            {
-                object u = Proprieta(elenco, "Item", i);
-                string titolo = Convert.ToString(Proprieta(u, "Title"), CultureInfo.InvariantCulture);
-                long peso = 0;
-                try { peso = Convert.ToInt64(Proprieta(u, "MaxDownloadSize"), CultureInfo.InvariantCulture); }
-                catch { }
-                Console.WriteLine("   " + (i + 1) + ") " + titolo + (peso > 0 ? "  (" + Formatta(peso) + ")" : ""));
-                daFare.Add(u);
-            }
-
-            Console.WriteLine();
-            if (!Admin())
-            {
-                Console.Write("  Per installare serve l'amministratore. Riapro il programma con i permessi? (s/n): ");
-                string rp = (Console.ReadLine() ?? "").Trim().ToLowerInvariant();
-                if (Si(rp))
-                {
-                    if (Eleva("--driver")) Console.WriteLine("  Ho aperto una nuova finestra con i permessi.");
-                    else Console.WriteLine("  Permesso negato: nessun driver installato.");
-                }
-                return;
-            }
-
-            Console.Write("  Installo questi aggiornamenti? (s/n): ");
-            if (!Si((Console.ReadLine() ?? "").Trim().ToLowerInvariant()))
-            {
-                Console.WriteLine("  Nessun driver installato.");
-                return;
-            }
-
-            bool riavvio = false;
-            try
-            {
-                object coll = Crea("Microsoft.Update.UpdateColl");
-                foreach (object u in daFare) Chiama(coll, "Add", u);
-
-                Console.WriteLine();
-                Console.WriteLine("  Scarico...");
-                object dl = Chiama(sessione, "CreateUpdateDownloader");
-                Imposta(dl, "Updates", coll);
-                Chiama(dl, "Download");
-
-                Console.WriteLine("  Installo...");
-                object inst = Chiama(sessione, "CreateUpdateInstaller");
-                Imposta(inst, "Updates", coll);
-                Imposta(inst, "ForceQuiet", true);
-                object res = Chiama(inst, "Install");
-                int codice = Convert.ToInt32(Proprieta(res, "ResultCode"), CultureInfo.InvariantCulture);
-                try { riavvio = Convert.ToBoolean(Proprieta(res, "RebootRequired"), CultureInfo.InvariantCulture); }
-                catch { }
-
-                Console.WriteLine();
-                if (codice == 2)
-                {
-                    Console.ForegroundColor = ConsoleColor.Green;
-                    Console.WriteLine("  Installazione completata.");
-                    Console.ResetColor();
-                }
-                else
-                {
-                    Console.ForegroundColor = ConsoleColor.Yellow;
-                    Console.WriteLine("  Installazione non completata (codice " + codice + ").");
-                    Console.ResetColor();
-                    Console.WriteLine("  Riprova come amministratore, oppure usa il sito del produttore.");
-                    return;
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("  Errore durante l'installazione: " + ex.Message);
-                return;
-            }
-
-            Console.WriteLine();
-            if (riavvio)
-            {
-                Console.Write("  Serve un riavvio per finire. Riavvio adesso? (s/n): ");
-                if (Si((Console.ReadLine() ?? "").Trim().ToLowerInvariant())) Riavvia();
-                else Console.WriteLine("  Va bene. I driver nuovi partono al prossimo avvio.");
-            }
-            else
-            {
-                Console.WriteLine("  Non serve riavviare.");
-            }
-        }
-
-        private static bool Si(string r)
-        {
-            return r == "s" || r == "si" || r == "sì" || r == "y" || r == "yes";
-        }
-
-        private static void Riavvia()
-        {
-            try
-            {
-                var psi = new ProcessStartInfo("shutdown", "/r /t 15 /c \"Riavvio per completare l'aggiornamento dei driver\"");
-                psi.UseShellExecute = false;
-                psi.CreateNoWindow = true;
-                Process.Start(psi);
-                Console.WriteLine();
-                Console.WriteLine("  Il PC si riavvia tra 15 secondi.");
-                Console.WriteLine("  Per annullare, apri il prompt e scrivi: shutdown /a");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("  Non riesco a riavviare: " + ex.Message);
-                Console.WriteLine("  Riavvia a mano quando puoi.");
-            }
-        }
-
-        private static bool Eleva(string argomento)
-        {
-            try
-            {
-                string exe = Assembly.GetExecutingAssembly().Location;
-                var psi = new ProcessStartInfo(exe, argomento);
-                psi.UseShellExecute = true;
-                psi.Verb = "runas";
-                Process.Start(psi);
-                return true;
-            }
-            catch { return false; }
-        }
-
-        // ---------------- File vecchi e dimenticati ----------------
-
-        // I percorsi veri: se una cartella e' spostata (per esempio in OneDrive),
-        // Windows lo sa e noi seguiamo lui, non il nome fisso.
-        private static List<string> CartellePersonali()
+        internal static List<string> CartellePersonali()
         {
             var lista = new List<string>();
             AggiungiCartella(lista, Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
@@ -846,24 +408,11 @@ namespace PuliziaPC
             return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
         }
 
-        private static void VecchiFile()
+        internal static List<FileInfo> CercaFileVecchi(int mesi)
         {
-            string profilo = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            Console.WriteLine("  Cerco i file che non apri e non modifichi da molto tempo,");
-            Console.WriteLine("  in Download, Documenti, Desktop, Immagini, Video e Musica.");
-            Console.WriteLine();
-            foreach (string c in CartellePersonali()) Console.WriteLine("   guardo in: " + c);
-            Console.WriteLine();
-            Console.Write("  Da quanti mesi? (invio = 1): ");
-            string risposta = (Console.ReadLine() ?? "").Trim();
-            int mesi = 1;
-            int letto;
-            if (int.TryParse(risposta, out letto) && letto >= 1 && letto <= 240) mesi = letto;
             DateTime limite = DateTime.Now.AddMonths(-mesi);
-
-            var cartelle = CartellePersonali();
             var trovati = new List<FileInfo>();
-            foreach (string dir in cartelle)
+            foreach (string dir in CartellePersonali())
             {
                 foreach (string f in FileRicorsivi(dir))
                 {
@@ -880,76 +429,570 @@ namespace PuliziaPC
                     catch { }
                 }
             }
+            trovati.Sort(delegate (FileInfo x, FileInfo y) { return y.Length.CompareTo(x.Length); });
+            return trovati;
+        }
 
-            if (trovati.Count == 0)
+        // ---------------- Driver ----------------
+
+        internal sealed class DriverInfo
+        {
+            public string Nome = "";
+            public string Produttore = "";
+            public string Versione = "";
+            public DateTime Data = DateTime.MinValue;
+        }
+
+        internal static List<DriverInfo> DriverVecchi(out int totale, out int terze, out int senzaData)
+        {
+            totale = 0; terze = 0; senzaData = 0;
+            var tutti = new List<DriverInfo>();
+            try
             {
-                Console.WriteLine();
-                Console.WriteLine("  Nessun file dimenticato da piu' di " + mesi + (mesi == 1 ? " mese." : " mesi."));
+                const string q = "SELECT DeviceName,Manufacturer,DriverVersion,DriverDate,DeviceClass " +
+                                 "FROM Win32_PnPSignedDriver WHERE DeviceName IS NOT NULL";
+                using (var cerca = new ManagementObjectSearcher(q))
+                {
+                    using (ManagementObjectCollection res = cerca.Get())
+                    {
+                        foreach (ManagementObject mo in res)
+                        {
+                            try
+                            {
+                                var d = new DriverInfo();
+                                d.Nome = Testo(mo, "DeviceName");
+                                d.Produttore = Testo(mo, "Manufacturer");
+                                d.Versione = Testo(mo, "DriverVersion");
+                                d.Data = DataDaWmi(Testo(mo, "DriverDate"));
+                                if (d.Nome.Length == 0) continue;
+                                tutti.Add(d);
+                            }
+                            catch { }
+                        }
+                    }
+                }
+            }
+            catch { return new List<DriverInfo>(); }
+
+            totale = tutti.Count;
+            var visti = new HashSet<string>();
+            var unici = new List<DriverInfo>();
+            foreach (DriverInfo d in tutti)
+            {
+                string k = d.Nome + "|" + d.Versione + "|" + d.Data.Ticks;
+                if (visti.Contains(k)) continue;
+                visti.Add(k);
+                unici.Add(d);
+            }
+
+            DateTime limite = DateTime.Now.AddYears(-2);
+            var vecchi = new List<DriverInfo>();
+            foreach (DriverInfo d in unici)
+            {
+                string p = d.Produttore.ToLowerInvariant();
+                if (p.Length == 0 || p.StartsWith("(") || p.Contains("microsoft")) continue;
+                terze++;
+                if (d.Data == DateTime.MinValue) { senzaData++; continue; }
+                if (d.Data < limite) vecchi.Add(d);
+            }
+            vecchi.Sort(delegate (DriverInfo a, DriverInfo b) { return a.Data.CompareTo(b.Data); });
+            return vecchi;
+        }
+
+        private static string Testo(ManagementObject mo, string prop)
+        {
+            try
+            {
+                object v = mo[prop];
+                return v == null ? "" : v.ToString().Trim();
+            }
+            catch { return ""; }
+        }
+
+        private static DateTime DataDaWmi(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return DateTime.MinValue;
+            DateTime d;
+            try { d = ManagementDateTimeConverter.ToDateTime(s); }
+            catch { return DateTime.MinValue; }
+            if (d.Year < 2007) return DateTime.MinValue;
+            return d;
+        }
+
+        // ---------------- Servizio di aggiornamento ----------------
+
+        internal static object Crea(string progId)
+        {
+            Type t = Type.GetTypeFromProgID(progId);
+            if (t == null) return null;
+            return Activator.CreateInstance(t);
+        }
+
+        internal static object Proprieta(object o, string nome, params object[] indici)
+        {
+            return o.GetType().InvokeMember(nome, BindingFlags.GetProperty, null, o, indici);
+        }
+
+        internal static object Chiama(object o, string nome, params object[] argomenti)
+        {
+            return o.GetType().InvokeMember(nome, BindingFlags.InvokeMethod, null, o, argomenti);
+        }
+
+        internal static void Imposta(object o, string nome, object valore)
+        {
+            o.GetType().InvokeMember(nome, BindingFlags.SetProperty, null, o, new object[] { valore });
+        }
+
+        internal static List<object> CercaAggiornamentiDriver(out object sessione)
+        {
+            sessione = null;
+            var lista = new List<object>();
+            try
+            {
+                sessione = Crea("Microsoft.Update.Session");
+                if (sessione == null) return lista;
+                object cercatore = Chiama(sessione, "CreateUpdateSearcher");
+                object risultato = Chiama(cercatore, "Search", "IsInstalled=0 and Type='Driver'");
+                object elenco = Proprieta(risultato, "Updates");
+                int n = Convert.ToInt32(Proprieta(elenco, "Count"), CultureInfo.InvariantCulture);
+                for (int i = 0; i < n; i++) lista.Add(Proprieta(elenco, "Item", i));
+            }
+            catch { }
+            return lista;
+        }
+
+        internal static int InstallaAggiornamenti(object sessione, List<object> aggiornamenti, out bool riavvio)
+        {
+            riavvio = false;
+            object coll = Crea("Microsoft.Update.UpdateColl");
+            foreach (object u in aggiornamenti) Chiama(coll, "Add", u);
+
+            object dl = Chiama(sessione, "CreateUpdateDownloader");
+            Imposta(dl, "Updates", coll);
+            Chiama(dl, "Download");
+
+            object inst = Chiama(sessione, "CreateUpdateInstaller");
+            Imposta(inst, "Updates", coll);
+            Imposta(inst, "ForceQuiet", true);
+            object res = Chiama(inst, "Install");
+            int codice = Convert.ToInt32(Proprieta(res, "ResultCode"), CultureInfo.InvariantCulture);
+            try { riavvio = Convert.ToBoolean(Proprieta(res, "RebootRequired"), CultureInfo.InvariantCulture); }
+            catch { }
+            return codice;
+        }
+
+        // ---------------- Utilita' ----------------
+
+        internal static bool Admin()
+        {
+            try
+            {
+                var id = System.Security.Principal.WindowsIdentity.GetCurrent();
+                var p = new System.Security.Principal.WindowsPrincipal(id);
+                return p.IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
+            }
+            catch { return false; }
+        }
+
+        internal static bool Eleva()
+        {
+            try
+            {
+                string exe = Assembly.GetExecutingAssembly().Location;
+                var psi = new ProcessStartInfo(exe);
+                psi.UseShellExecute = true;
+                psi.Verb = "runas";
+                Process.Start(psi);
+                return true;
+            }
+            catch { return false; }
+        }
+
+        internal static void Riavvia()
+        {
+            try
+            {
+                var psi = new ProcessStartInfo("shutdown", "/r /t 15 /c \"Riavvio per completare l'aggiornamento dei driver\"");
+                psi.UseShellExecute = false;
+                psi.CreateNoWindow = true;
+                Process.Start(psi);
+            }
+            catch { }
+        }
+
+        internal static string Formatta(long byte_)
+        {
+            if (byte_ <= 0) return "-";
+            double kb = byte_ / 1024.0;
+            if (kb < 1024) return kb.ToString("N0", CultureInfo.InvariantCulture) + " KB";
+            double mb = kb / 1024.0;
+            if (mb < 1024) return mb.ToString("N0", CultureInfo.InvariantCulture) + " MB";
+            return (mb / 1024.0).ToString("N2", CultureInfo.InvariantCulture) + " GB";
+        }
+    }
+
+    // ==================== Finestra ====================
+
+    internal sealed class Finestra : Form
+    {
+        private readonly TextBox _log;
+        private readonly Label _stato;
+        private readonly List<Button> _bottoni = new List<Button>();
+
+        internal Finestra()
+        {
+            Text = "Pulizia PC " + Program.Versione;
+            ClientSize = new Size(764, 578);
+            MinimumSize = new Size(660, 520);
+            StartPosition = FormStartPosition.CenterScreen;
+            BackColor = Color.FromArgb(248, 250, 253);
+            Font = new Font("Segoe UI", 9f);
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+
+            var titolo = new Label();
+            titolo.Text = "Pulizia PC";
+            titolo.Font = new Font("Segoe UI", 19f, FontStyle.Bold);
+            titolo.ForeColor = Color.FromArgb(15, 32, 56);
+            titolo.Bounds = new Rectangle(18, 12, 400, 40);
+            Controls.Add(titolo);
+
+            var sotto = new Label();
+            sotto.Text = "Cancella solo i file che Windows rigenera. I file di sistema e i tuoi documenti restano intatti.";
+            sotto.ForeColor = Color.FromArgb(90, 108, 132);
+            sotto.Bounds = new Rectangle(21, 52, 700, 20);
+            Controls.Add(sotto);
+
+            AggiungiBottone("Analizza", 20, "Misura quanto spazio puoi liberare. Non cancella niente.", Analizza);
+            AggiungiBottone("Pulisci", 196, "Cancella i file temporanei, dopo la tua conferma.", Pulisci);
+            AggiungiBottone("File vecchi", 372, "Trova i file che non usi da piu' di un mese.", FileVecchi);
+            AggiungiBottone("Driver", 548, "Cerca e installa gli aggiornamenti dei driver.", Driver);
+
+            _log = new TextBox();
+            _log.Multiline = true;
+            _log.ReadOnly = true;
+            _log.ScrollBars = ScrollBars.Vertical;
+            _log.BackColor = Color.White;
+            _log.ForeColor = Color.FromArgb(24, 34, 48);
+            _log.Font = new Font("Consolas", 9.5f);
+            _log.Bounds = new Rectangle(20, 152, 724, 348);
+            _log.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
+            Controls.Add(_log);
+
+            _stato = new Label();
+            _stato.Text = "Pronto.";
+            _stato.ForeColor = Color.FromArgb(90, 108, 132);
+            _stato.Bounds = new Rectangle(22, 512, 560, 20);
+            _stato.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
+            Controls.Add(_stato);
+
+            var esci = new Button();
+            esci.Text = "Chiudi";
+            esci.Bounds = new Rectangle(634, 508, 110, 30);
+            esci.Anchor = AnchorStyles.Right | AnchorStyles.Bottom;
+            esci.FlatStyle = FlatStyle.System;
+            esci.Click += delegate { Close(); };
+            Controls.Add(esci);
+
+            Log("Pulizia PC " + Program.Versione + " - finestra pronta.");
+            if (!Program.Admin())
+            {
+                Log("Nota: non sei amministratore. Alcune cartelle verranno saltate.");
+                Log("Per pulire tutto, chiudi e riapri il programma con 'Esegui come amministratore'.");
+            }
+            Log("");
+        }
+
+        private void AggiungiBottone(string testo, int x, string aiuto, Action azione)
+        {
+            var b = new Button();
+            b.Text = testo;
+            b.Bounds = new Rectangle(x, 88, 160, 46);
+            b.Font = new Font("Segoe UI", 11f, FontStyle.Bold);
+            b.FlatStyle = FlatStyle.System;
+            var tip = new ToolTip();
+            tip.SetToolTip(b, aiuto);
+            b.Click += delegate { azione(); };
+            Controls.Add(b);
+            _bottoni.Add(b);
+        }
+
+        // ---- aiuti per il testo e le conferme ----
+
+        private void Log(string riga)
+        {
+            if (InvokeRequired)
+            {
+                Invoke((Action<string>)delegate(string s) { Log(s); }, riga);
                 return;
             }
+            _log.AppendText(riga + Environment.NewLine);
+        }
 
-            trovati.Sort(delegate (FileInfo x, FileInfo y) { return y.Length.CompareTo(x.Length); });
-            long totale = 0;
-            foreach (FileInfo fi in trovati) totale += fi.Length;
-
-            Console.WriteLine();
-            Console.WriteLine("  File dimenticati da piu' di " + mesi + (mesi == 1 ? " mese: " : " mesi: ") + trovati.Count + "  (" + Formatta(totale) + ")");
-            Console.WriteLine();
-            int mostrati = 0;
-            foreach (FileInfo fi in trovati)
+        private void Stato(string testo)
+        {
+            if (InvokeRequired)
             {
-                if (mostrati >= 20) break;
-                mostrati++;
-                string rel = fi.FullName;
-                if (rel.StartsWith(profilo, StringComparison.OrdinalIgnoreCase)) rel = rel.Substring(profilo.Length).TrimStart('\\');
-                Console.WriteLine("   " + PadSinistra(Formatta(fi.Length), 9) + "  "
-                    + fi.LastWriteTime.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) + "  " + rel);
+                Invoke((Action<string>)delegate(string s) { Stato(s); }, testo);
+                return;
             }
-            if (trovati.Count > mostrati) Console.WriteLine("   ... e altri " + (trovati.Count - mostrati) + ".");
+            _stato.Text = testo;
+        }
 
-            Console.WriteLine();
-            Console.WriteLine("  1  Sposta in una cartella 'Da-controllare' (consigliato)");
-            Console.WriteLine("  2  Cancella definitivamente");
-            Console.WriteLine("  3  Non fare niente");
-            Console.Write("Scegli: ");
-            string scelta = (Console.ReadLine() ?? "").Trim();
+        private bool Chiedi(string testo, string titolo)
+        {
+            if (InvokeRequired) return (bool)Invoke((Func<bool>)delegate { return Chiedi(testo, titolo); });
+            return MessageBox.Show(this, testo, titolo, MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+        }
 
-            if (scelta == "1")
+        private DialogResult Scegli(string testo, string titolo)
+        {
+            if (InvokeRequired) return (DialogResult)Invoke((Func<DialogResult>)delegate { return Scegli(testo, titolo); });
+            return MessageBox.Show(this, testo, titolo, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button3);
+        }
+
+        private void Avvisa(string testo, string titolo)
+        {
+            if (InvokeRequired) { Invoke((Action)delegate { Avvisa(testo, titolo); }); return; }
+            MessageBox.Show(this, testo, titolo, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void Errore(string testo)
+        {
+            if (InvokeRequired) { Invoke((Action)delegate { Errore(testo); }); return; }
+            MessageBox.Show(this, testo, "Pulizia PC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
+        private void Esegui(string nome, Action lavoro)
+        {
+            foreach (Button b in _bottoni) b.Enabled = false;
+            Log("--- " + nome + " ---");
+            Stato(nome + " in corso...");
+            var t = new Thread(delegate()
             {
-                string dest = Path.Combine(profilo, "Da-controllare");
-                int spostati = 0, saltati = 0;
-                foreach (FileInfo fi in trovati)
+                try { lavoro(); }
+                catch (Exception ex) { Log("Errore: " + ex.Message); }
+                finally
                 {
                     try
                     {
-                        string rel = fi.FullName.Substring(profilo.Length).TrimStart('\\');
-                        string target = Path.Combine(dest, rel);
-                        string cartella = Path.GetDirectoryName(target);
-                        if (!string.IsNullOrEmpty(cartella) && !Directory.Exists(cartella)) Directory.CreateDirectory(cartella);
-                        if (File.Exists(target))
+                        Invoke((Action)delegate
                         {
-                            target = Path.Combine(cartella, Path.GetFileNameWithoutExtension(target) + "-2" + Path.GetExtension(target));
-                        }
-                        File.Move(fi.FullName, target);
-                        spostati++;
+                            foreach (Button b in _bottoni) b.Enabled = true;
+                            Stato("Pronto.");
+                        });
                     }
-                    catch { saltati++; }
+                    catch { }
                 }
-                Console.WriteLine();
-                Console.WriteLine("  Spostati " + spostati + " file in:");
-                Console.WriteLine("  " + dest);
-                if (saltati > 0) Console.WriteLine("  " + saltati + " file non si sono potuti spostare (in uso).");
-                Console.WriteLine("  Guarda la cartella, poi cancella quello che non ti serve.");
-            }
-            else if (scelta == "2")
+            });
+            t.IsBackground = true;
+            t.Start();
+        }
+
+        // ---- Analizza ----
+
+        private void Analizza()
+        {
+            Esegui("Analizza", delegate
             {
-                Console.Write("  Cancello " + trovati.Count + " file (" + Formatta(totale) + ")? Scrivi CANCELLA: ");
-                string conferma = (Console.ReadLine() ?? "").Trim();
-                if (conferma != "CANCELLA" && conferma != "cancella")
+                var cats = Program.CostruisciCategorie();
+                long totale = 0;
+                int i = 0;
+                foreach (Program.Categoria c in cats)
                 {
-                    Console.WriteLine("  Nessun file cancellato.");
+                    i++;
+                    Program.Misura(c);
+                    string extra = c.Bloccata ? "(serve amministratore)" : Program.Formatta(c.Byte) + "  " + c.FileTrovati + " file";
+                    Log("[" + i + "/" + cats.Count + "] " + c.Nome.PadRight(30, ' ') + " " + extra);
+                    if (!c.Bloccata) totale += c.Byte;
+                }
+                Log("");
+                Log("Totale liberabile: " + Program.Formatta(totale));
+                Log("I file di sistema non sono stati considerati.");
+                Stato("Analisi finita.");
+            });
+        }
+
+        // ---- Pulisci ----
+
+        private void Pulisci()
+        {
+            Esegui("Pulisci", delegate
+            {
+                var cats = Program.CostruisciCategorie();
+                long totale = 0;
+                int quanti = 0;
+                foreach (Program.Categoria c in cats)
+                {
+                    Program.Misura(c);
+                    if (c.Bloccata) continue;
+                    Log("[ ] " + c.Nome.PadRight(30, ' ') + " " + Program.Formatta(c.Byte));
+                    totale += c.Byte;
+                    quanti += c.FileTrovati;
+                }
+                Log("");
+                if (totale <= 0) { Log("Non c'e' niente da cancellare."); return; }
+
+                if (!Chiedi("Posso cancellare " + Program.Formatta(totale) + " in " + quanti + " file?" +
+                            Environment.NewLine + Environment.NewLine +
+                            "Sono file che Windows ricrea da solo: temporanei, cache, cestino." +
+                            Environment.NewLine + "Nessun documento, nessun file di sistema.", "Pulisci il disco"))
+                {
+                    Log("Nessun file cancellato.");
                     return;
                 }
+
+                long liberato = 0;
+                int ok = 0, ko = 0;
+                foreach (Program.Categoria c in cats)
+                {
+                    if (c.Bloccata) continue;
+                    long l; int k1, k2;
+                    Program.PulisciCategoria(c, out l, out k1, out k2);
+                    liberato += l; ok += k1; ko += k2;
+                    if (c.Byte > 0) Log("[x] " + c.Nome.PadRight(30, ' ') + " " + Program.Formatta(l) + "  " + k1 + " cancellati");
+                }
+                Log("");
+                Log("Liberati " + Program.Formatta(liberato) + " in " + ok + " file.");
+                if (ko > 0) Log(ko + " file erano in uso: saltati, non forzati.");
+                Stato("Pulizia finita.");
+                Avvisa("Fatto." + Environment.NewLine + Environment.NewLine +
+                       "Spazio liberato: " + Program.Formatta(liberato) + Environment.NewLine +
+                       "File cancellati: " + ok, "Pulizia finita");
+            });
+        }
+
+        // ---- File vecchi ----
+
+        private int ChiediMesi()
+        {
+            if (InvokeRequired) return (int)Invoke((Func<int>)ChiediMesi);
+            using (var f = new Form())
+            {
+                f.Text = "File vecchi";
+                f.FormBorderStyle = FormBorderStyle.FixedDialog;
+                f.StartPosition = FormStartPosition.CenterParent;
+                f.ClientSize = new Size(392, 150);
+                f.MaximizeBox = false;
+                f.MinimizeBox = false;
+                f.Font = new Font("Segoe UI", 9f);
+
+                var l = new Label();
+                l.Text = "Considera dimenticati i file non aperti e non usati da piu' di:";
+                l.Bounds = new Rectangle(16, 14, 360, 36);
+                f.Controls.Add(l);
+
+                var n = new NumericUpDown();
+                n.Minimum = 1;
+                n.Maximum = 240;
+                n.Value = 1;
+                n.Bounds = new Rectangle(16, 54, 80, 26);
+                f.Controls.Add(n);
+
+                var l2 = new Label();
+                l2.Text = "mesi  (1 = un mese)";
+                l2.Bounds = new Rectangle(106, 58, 180, 20);
+                f.Controls.Add(l2);
+
+                var ok = new Button();
+                ok.Text = "Cerca";
+                ok.DialogResult = DialogResult.OK;
+                ok.Bounds = new Rectangle(210, 100, 78, 30);
+                f.Controls.Add(ok);
+
+                var no = new Button();
+                no.Text = "Annulla";
+                no.DialogResult = DialogResult.Cancel;
+                no.Bounds = new Rectangle(296, 100, 78, 30);
+                f.Controls.Add(no);
+
+                f.AcceptButton = ok;
+                f.CancelButton = no;
+                if (f.ShowDialog(this) != DialogResult.OK) return 0;
+                return (int)n.Value;
+            }
+        }
+
+        private void FileVecchi()
+        {
+            int mesi = ChiediMesi();
+            if (mesi <= 0) return;
+
+            Esegui("File vecchi", delegate
+            {
+                List<FileInfo> trovati = Program.CercaFileVecchi(mesi);
+                if (trovati.Count == 0)
+                {
+                    Log("Nessun file dimenticato da piu' di " + mesi + (mesi == 1 ? " mese." : " mesi."));
+                    Avvisa("Nessun file dimenticato da piu' di " + mesi + (mesi == 1 ? " mese." : " mesi."),
+                        "File vecchi");
+                    return;
+                }
+
+                long totale = 0;
+                foreach (FileInfo fi in trovati) totale += fi.Length;
+                Log("File dimenticati da piu' di " + mesi + (mesi == 1 ? " mese" : " mesi") + ": " + trovati.Count +
+                    "  (" + Program.Formatta(totale) + ")");
+                int mostrati = 0;
+                foreach (FileInfo fi in trovati)
+                {
+                    if (mostrati >= 25) break;
+                    mostrati++;
+                    Log("  " + Program.Formatta(fi.Length).PadLeft(9, ' ') + "  " +
+                        fi.LastWriteTime.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) + "  " + fi.FullName);
+                }
+                if (trovati.Count > mostrati) Log("  ... e altri " + (trovati.Count - mostrati) + ".");
+
+                DialogResult scelta = Scegli(
+                    "Ho trovato " + trovati.Count + " file non usati da piu' di " + mesi +
+                    (mesi == 1 ? " mese" : " mesi") + " (" + Program.Formatta(totale) + ")." +
+                    Environment.NewLine + Environment.NewLine +
+                    "Si' = sposta nella cartella Da-controllare (consigliato)" + Environment.NewLine +
+                    "No = cancella definitivamente" + Environment.NewLine +
+                    "Annulla = lascia tutto", "File vecchi");
+
+                if (scelta == DialogResult.Cancel) { Log("Nessun file toccato."); return; }
+
+                if (scelta == DialogResult.Yes)
+                {
+                    string profilo = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                    string dest = Path.Combine(profilo, "Da-controllare");
+                    int spostati = 0, saltati = 0;
+                    foreach (FileInfo fi in trovati)
+                    {
+                        try
+                        {
+                            string rel = fi.FullName.StartsWith(profilo, StringComparison.OrdinalIgnoreCase)
+                                ? fi.FullName.Substring(profilo.Length).TrimStart('\\')
+                                : fi.Name;
+                            string target = Path.Combine(dest, rel);
+                            string cartella = Path.GetDirectoryName(target);
+                            if (!string.IsNullOrEmpty(cartella) && !Directory.Exists(cartella)) Directory.CreateDirectory(cartella);
+                            if (File.Exists(target))
+                                target = Path.Combine(cartella, Path.GetFileNameWithoutExtension(target) + "-2" + Path.GetExtension(target));
+                            File.Move(fi.FullName, target);
+                            spostati++;
+                        }
+                        catch { saltati++; }
+                    }
+                    Log("");
+                    Log("Spostati " + spostati + " file in " + dest);
+                    if (saltati > 0) Log(saltati + " file non si sono potuti spostare (in uso).");
+                    Avvisa("Ho spostato " + spostati + " file in:" + Environment.NewLine + dest +
+                           Environment.NewLine + Environment.NewLine +
+                           "Guarda la cartella, poi cancella quello che non ti serve.", "File vecchi");
+                    return;
+                }
+
+                if (!Chiedi("Cancellare " + trovati.Count + " file (" + Program.Formatta(totale) + ")?" +
+                            Environment.NewLine + Environment.NewLine +
+                            "Questa operazione non si puo' annullare: i file non vanno nel cestino.", "Conferma"))
+                {
+                    Log("Nessun file cancellato.");
+                    return;
+                }
+
                 long liberato = 0;
                 int ok = 0, ko = 0;
                 foreach (FileInfo fi in trovati)
@@ -964,116 +1007,126 @@ namespace PuliziaPC
                     }
                     catch { ko++; }
                 }
-                Console.WriteLine();
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine("  Cancellati " + ok + " file, liberati " + Formatta(liberato) + ".");
-                Console.ResetColor();
-                if (ko > 0) Console.WriteLine("  " + ko + " file erano in uso: saltati.");
-            }
-            else
+                Log("");
+                Log("Cancellati " + ok + " file, liberati " + Program.Formatta(liberato) + ".");
+                if (ko > 0) Log(ko + " file erano in uso: saltati.");
+                Avvisa("Cancellati " + ok + " file." + Environment.NewLine +
+                       "Spazio liberato: " + Program.Formatta(liberato), "File vecchi");
+            });
+        }
+
+        // ---- Driver ----
+
+        private void Driver()
+        {
+            Esegui("Driver", delegate
             {
-                Console.WriteLine("  Nessun file toccato.");
-            }
-        }
+                int totale, terze, senzaData;
+                List<Program.DriverInfo> vecchi = Program.DriverVecchi(out totale, out terze, out senzaData);
+                Log("Dispositivi con driver firmato: " + totale + " | driver del produttore: " + terze);
+                if (vecchi.Count == 0)
+                {
+                    Log("Nessun driver del produttore piu' vecchio di due anni.");
+                }
+                else
+                {
+                    Log("Driver del produttore piu' vecchi di due anni: " + vecchi.Count);
+                    int mostrati = 0;
+                    foreach (Program.DriverInfo d in vecchi)
+                    {
+                        if (mostrati >= 12) break;
+                        mostrati++;
+                        Log("  " + d.Data.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) + "  " + d.Nome +
+                            "  (ver " + d.Versione + ")");
+                    }
+                    if (vecchi.Count > mostrati) Log("  ... e altri " + (vecchi.Count - mostrati) + ".");
+                }
+                if (senzaData > 0) Log("(" + senzaData + " driver non dichiarano la data.)");
 
-        // ---------------- Collegamento al servizio di aggiornamento ----------------
+                Log("");
+                Log("Cerco gli aggiornamenti firmati. Puo' richiedere un minuto...");
+                object sessione;
+                List<object> agg = Program.CercaAggiornamentiDriver(out sessione);
+                if (sessione == null)
+                {
+                    Errore("Il servizio di aggiornamento di Windows non risponde su questo PC.");
+                    return;
+                }
+                if (agg.Count == 0)
+                {
+                    Log("Nessun aggiornamento driver disponibile.");
+                    Avvisa("Nessun aggiornamento driver disponibile." + Environment.NewLine + Environment.NewLine +
+                           "I driver installati sono gli ultimi che il servizio Microsoft" + Environment.NewLine +
+                           "distribuisce per questo PC.", "Driver");
+                    return;
+                }
 
-        private static object Crea(string progId)
-        {
-            Type t = Type.GetTypeFromProgID(progId);
-            if (t == null) return null;
-            return Activator.CreateInstance(t);
-        }
+                Log("Aggiornamenti driver trovati: " + agg.Count);
+                var elenco = new StringBuilder();
+                int i = 0;
+                foreach (object u in agg)
+                {
+                    i++;
+                    string titolo = Convert.ToString(Program.Proprieta(u, "Title"), CultureInfo.InvariantCulture);
+                    Log("  " + i + ") " + titolo);
+                    if (i <= 12) elenco.AppendLine(" - " + titolo);
+                }
+                if (agg.Count > 12) elenco.AppendLine(" - ... e altri " + (agg.Count - 12));
 
-        private static object Proprieta(object o, string nome, params object[] indici)
-        {
-            return o.GetType().InvokeMember(nome, BindingFlags.GetProperty, null, o, indici);
-        }
+                if (!Program.Admin())
+                {
+                    if (Chiedi("Ho trovato " + agg.Count + " aggiornamenti driver." + Environment.NewLine + Environment.NewLine +
+                               "Per installarli serve l'amministratore." + Environment.NewLine +
+                               "Riapro il programma con i permessi?", "Driver"))
+                    {
+                        if (Program.Eleva()) { Invoke((Action)Close); }
+                        else Errore("Permesso negato.");
+                    }
+                    return;
+                }
 
-        private static object Chiama(object o, string nome, params object[] argomenti)
-        {
-            return o.GetType().InvokeMember(nome, BindingFlags.InvokeMethod, null, o, argomenti);
-        }
+                if (!Chiedi("Installo questi " + agg.Count + " aggiornamenti?" + Environment.NewLine + Environment.NewLine +
+                            elenco.ToString(), "Driver"))
+                {
+                    Log("Nessun driver installato.");
+                    return;
+                }
 
-        private static void Imposta(object o, string nome, object valore)
-        {
-            o.GetType().InvokeMember(nome, BindingFlags.SetProperty, null, o, new object[] { valore });
-        }
+                Log("");
+                Log("Scarico e installo...");
+                Stato("Installo i driver...");
+                bool riavvio;
+                int codice = Program.InstallaAggiornamenti(sessione, agg, out riavvio);
+                if (codice != 2)
+                {
+                    Log("Installazione non completata (codice " + codice + ").");
+                    Errore("L'installazione non e' andata a buon fine (codice " + codice + ")." + Environment.NewLine +
+                           "Riprova come amministratore.");
+                    return;
+                }
 
-        private sealed class DriverInfo
-        {
-            public string Nome = "";
-            public string Produttore = "";
-            public string Versione = "";
-            public string Classe = "";
-            public DateTime Data = DateTime.MinValue;
-        }
-
-        private static string Testo(ManagementObject mo, string prop)
-        {
-            try
-            {
-                object v = mo[prop];
-                return v == null ? "" : v.ToString().Trim();
-            }
-            catch { return ""; }
-        }
-
-        private static bool Terze(DriverInfo d)
-        {
-            string p = d.Produttore.ToLowerInvariant();
-            if (p.StartsWith("(")) return false;            // es. "(Standard system devices)"
-            if (p.Contains("microsoft")) return false;      // driver generici, via Windows Update
-            return p.Length > 0;
-        }
-
-        private static DateTime DataDaWmi(string s)
-        {
-            if (string.IsNullOrEmpty(s)) return DateTime.MinValue;
-            DateTime d;
-            try { d = ManagementDateTimeConverter.ToDateTime(s); }
-            catch { return DateTime.MinValue; }
-            // Prima del 2007 le date dei driver sono segnaposto di Windows,
-            // non la data vera del file. Meglio dire "non lo so".
-            if (d.Year < 2007) return DateTime.MinValue;
-            return d;
-        }
-
-        private static void Apri(string cosa)
-        {
-            try
-            {
-                Process.Start(new ProcessStartInfo(cosa) { UseShellExecute = true });
-                Console.WriteLine("  Aperto.");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("  Non riesco ad aprire: " + ex.Message);
-            }
-        }
-
-        // ---------------- Formato ----------------
-
-        private static string Formatta(long byte_)
-        {
-            if (byte_ <= 0) return "-";
-            double kb = byte_ / 1024.0;
-            if (kb < 1024) return kb.ToString("N0", CultureInfo.InvariantCulture) + " KB";
-            double mb = kb / 1024.0;
-            if (mb < 1024) return mb.ToString("N0", CultureInfo.InvariantCulture) + " MB";
-            return (mb / 1024.0).ToString("N2", CultureInfo.InvariantCulture) + " GB";
-        }
-
-        private static string Pad(string s, int n)
-        {
-            if (s.Length >= n) return s;
-            return s + new string(' ', n - s.Length);
-        }
-
-        private static string PadSinistra(string s, int n)
-        {
-            if (s.Length >= n) return s;
-            return new string(' ', n - s.Length) + s;
+                Log("Installazione completata.");
+                if (riavvio)
+                {
+                    if (Chiedi("Driver installati." + Environment.NewLine + Environment.NewLine +
+                               "Serve un riavvio per finire. Riavvio adesso?" + Environment.NewLine +
+                               "(Puoi annullare con: shutdown /a)", "Riavvio"))
+                    {
+                        Program.Riavvia();
+                        Log("Riavvio tra 15 secondi. Per annullare: shutdown /a");
+                        Avvisa("Il PC si riavvia tra 15 secondi." + Environment.NewLine +
+                               "Per annullare, apri il prompt e scrivi: shutdown /a", "Riavvio");
+                    }
+                    else
+                    {
+                        Log("Riavvio rimandato: i driver nuovi partono al prossimo avvio.");
+                    }
+                }
+                else
+                {
+                    Avvisa("Driver installati. Non serve riavviare.", "Driver");
+                }
+            });
         }
     }
 }
@@ -1085,7 +1138,7 @@ namespace PuliziaPC
 $exe = Join-Path $qui "PuliziaPC.exe"
 Write-Host ""
 Write-Host "Compilo il programma..."
-& $csc /nologo /target:exe /platform:anycpu /optimize+ /codepage:65001 /r:System.Management.dll "/out:$exe" $sorgente
+& $csc /nologo /target:winexe /platform:anycpu /optimize+ /codepage:65001 /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$exe" $sorgente
 if ($LASTEXITCODE -ne 0) {
     Write-Host "Compilazione non riuscita."
     Read-Host "Premi Invio per chiudere"
@@ -1100,5 +1153,7 @@ Write-Host ""
 Write-Host "Il programma non ha una firma digitale: se Windows mostra un avviso,"
 Write-Host "scegli Altre info, poi Esegui comunque."
 Write-Host ""
+Write-Host "Da adesso in poi: doppio clic su PuliziaPC.exe e si apre la finestra."
+Write-Host ""
 $r = Read-Host "Apro il programma adesso? (s/n)"
-if ($r -eq "s" -or $r -eq "si" -or $r -eq "sì") { Start-Process $exe }
+if ($r -eq "s" -or $r -eq "si" -or $r -eq "sì" -or $r -eq "") { Start-Process $exe }

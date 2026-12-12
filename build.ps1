@@ -1,5 +1,5 @@
-# Compila PuliziaPC.exe con il compilatore .NET Framework 4 incluso in Windows.
-# Non serve installare niente.
+# Compila PuliziaPC.exe (app con finestra) con il compilatore .NET Framework 4 di Windows.
+# Crea anche PuliziaPC.ps1 e i pacchetti .zip. Non serve installare niente.
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -10,8 +10,9 @@ if (-not (Test-Path $csc)) { throw "csc.exe non trovato: installa .NET Framework
 $out = Join-Path $root "scarica"
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 
-& $csc /nologo /target:exe /platform:anycpu /optimize+ /codepage:65001 `
-    /r:System.Management.dll `
+# /target:winexe = applicazione con finestra, senza console nera.
+& $csc /nologo /target:winexe /platform:anycpu /optimize+ /codepage:65001 `
+    /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll `
     "/out:$out\PuliziaPC.exe" `
     "$root\src\Program.cs"
 
@@ -28,7 +29,9 @@ Copy-Item "$root\src\Program.cs" "$out\PuliziaPC-sorgente.cs" -Force
 $leggimi = @(
     "Pulizia PC",
     "",
-    "Windows dice che il file e' pericoloso perche' non ha una firma digitale.",
+    "E' un'applicazione con finestra: si apre con un doppio clic su PuliziaPC.exe.",
+    "",
+    "Windows puo' dire che il file e' pericoloso perche' non ha una firma digitale.",
     "Non e' un virus: e' l'assenza della firma. Due modi per aprirlo:",
     "",
     "1) Clic destro su PuliziaPC.exe, poi Proprieta, in basso spunta Sblocca, poi OK.",
@@ -42,7 +45,7 @@ $leggimi = @(
 )
 [System.IO.File]::WriteAllText((Join-Path $out "LEGGIMI.txt"), ($leggimi -join "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
 
-# Pacchetto .zip: il browser lo segnala meno di un .exe
+# Pacchetto .zip con il programma
 $zipExe = Join-Path $out "PuliziaPC.zip"
 if (Test-Path $zipExe) { Remove-Item $zipExe -Force }
 Compress-Archive -Path "$out\PuliziaPC.exe", "$out\SHA256.txt", "$out\LEGGIMI.txt" -DestinationPath $zipExe -Force
