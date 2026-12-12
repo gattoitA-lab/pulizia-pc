@@ -18,7 +18,7 @@ namespace PuliziaPC
 {
     internal static class Program
     {
-        private const string Versione = "1.1";
+        private const string Versione = "1.2";
 
         // Se il percorso contiene una di queste stringhe, il file NON viene mai toccato.
         private static readonly string[] Blocchi = new string[]
@@ -818,12 +818,12 @@ namespace PuliziaPC
             Console.WriteLine();
             foreach (string c in CartellePersonali()) Console.WriteLine("   guardo in: " + c);
             Console.WriteLine();
-            Console.Write("  Da quanti anni? (invio = 2): ");
+            Console.Write("  Da quanti mesi? (invio = 1): ");
             string risposta = (Console.ReadLine() ?? "").Trim();
-            int anni = 2;
+            int mesi = 1;
             int letto;
-            if (int.TryParse(risposta, out letto) && letto >= 1 && letto <= 20) anni = letto;
-            DateTime limite = DateTime.Now.AddYears(-anni);
+            if (int.TryParse(risposta, out letto) && letto >= 1 && letto <= 240) mesi = letto;
+            DateTime limite = DateTime.Now.AddMonths(-mesi);
 
             var cartelle = CartellePersonali();
             var trovati = new List<FileInfo>();
@@ -848,7 +848,7 @@ namespace PuliziaPC
             if (trovati.Count == 0)
             {
                 Console.WriteLine();
-                Console.WriteLine("  Nessun file dimenticato da piu' di " + anni + " anni.");
+                Console.WriteLine("  Nessun file dimenticato da piu' di " + mesi + (mesi == 1 ? " mese." : " mesi."));
                 return;
             }
 
@@ -857,7 +857,7 @@ namespace PuliziaPC
             foreach (FileInfo fi in trovati) totale += fi.Length;
 
             Console.WriteLine();
-            Console.WriteLine("  File dimenticati da piu' di " + anni + " anni: " + trovati.Count + "  (" + Formatta(totale) + ")");
+            Console.WriteLine("  File dimenticati da piu' di " + mesi + (mesi == 1 ? " mese: " : " mesi: ") + trovati.Count + "  (" + Formatta(totale) + ")");
             Console.WriteLine();
             int mostrati = 0;
             foreach (FileInfo fi in trovati)

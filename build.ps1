@@ -24,5 +24,18 @@ $size = (Get-Item "$out\PuliziaPC.exe").Length
 "byte: $size"   | Out-File -Append -Encoding utf8 "$out\SHA256.txt"
 Copy-Item "$root\src\Program.cs" "$out\PuliziaPC-sorgente.cs" -Force
 
+# Aggiorna impronta e peso nella pagina, cosi' non restano mai vecchi.
+$html = Join-Path $root "index.html"
+if (Test-Path $html) {
+    $kb = [math]::Ceiling($size / 1KB)
+    # Legge e scrive in UTF-8 esplicito: con Get-Content -Raw le lettere accentate si rompono.
+    $testo = [System.IO.File]::ReadAllText($html, [System.Text.Encoding]::UTF8)
+    # ${1} e non $1: dopo $1 arriva un numero esadecimale, e .NET leggerebbe $13.
+    $testo = [regex]::Replace($testo, '(SHA-256: <code>)[0-9a-f]{64}', ('${1}' + $hash))
+    $testo = [regex]::Replace($testo, '\d+ KB', ($kb.ToString() + ' KB'))
+    [System.IO.File]::WriteAllText($html, $testo, (New-Object System.Text.UTF8Encoding($false)))
+    Write-Host "index.html aggiornato: $kb KB, impronta $hash"
+}
+
 Write-Host "OK  scarica\PuliziaPC.exe  $size byte"
 Write-Host "SHA256 $hash"

@@ -3,7 +3,7 @@
 Sito GitHub Pages + programma Windows che fa tre cose:
 
 1. **Pulisce il disco** dai file che Windows rigenera da solo (temporanei, cache dei browser, anteprime, aggiornamenti già installati, cestino).
-2. **Trova i file dimenticati**: file non aperti e non modificati da più di N anni (default 2) in Download, Documenti, Desktop, Immagini, Video, Musica. Li elenca, poi puoi spostarli in una cartella `Da-controllare` oppure cancellarli (serve scrivere `CANCELLA`).
+2. **Trova i file dimenticati**: file non aperti e non modificati da più di N mesi (default 1) in Download, Documenti, Desktop, Immagini, Video, Musica. Li elenca, poi puoi spostarli in una cartella `Da-controllare` oppure cancellarli (serve scrivere `CANCELLA`).
 3. **Aggiorna i driver dentro il programma**: legge i driver installati, interroga il servizio Microsoft Update (`IsInstalled=0 and Type='Driver'`), mostra gli aggiornamenti firmati, li scarica e li installa. Alla fine chiede se riavviare.
 
 Il programma **non** cancella file di sistema: ha una lista bianca chiusa di cartelle e una lista di blocchi (`System32`, `WinSxS`, `DriverStore`, `Program Files`). Tutto ciò che non è nella lista bianca viene saltato. I file personali si toccano solo dalla voce "File vecchi", con conferma esplicita.
