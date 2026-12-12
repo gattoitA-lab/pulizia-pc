@@ -142,15 +142,15 @@ footer a{color:var(--muted)}
 
 <div class="wrap hero">
   <div>
-    <span class="eyebrow">Windows 10 e 11 · app con finestra · gratis</span>
+    <span class="eyebrow">Windows 10 e 11 · un solo .exe · gratis</span>
     <h1>Svuota il disco.<br><em>Trova i file dimenticati.</em></h1>
-    <p class="lead">Un'app con quattro pulsanti: Analizza, Pulisci, File vecchi, Driver. Si crea una volta sola da un file di testo, poi si apre con un doppio clic come qualsiasi programma. I file di sistema restano dove sono.</p>
+    <p class="lead">Un'app con quattro pulsanti: Analizza, Pulisci, File vecchi, Driver. Un solo file <code>.exe</code> da 37 KB: nessuna installazione, nessun servizio che resta acceso. I file di sistema restano dove sono.</p>
     <div class="cta">
-      <a class="btn primary" href="PuliziaPC.ps1" download>
+      <a class="btn primary" href="https://github.com/gattoitA-lab/pulizia-pc/releases/download/v1.2/PuliziaPC.exe">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 19h16"/></svg>
-        <span>Scarica per Windows<small>PuliziaPC.ps1 · un file · win 10/11</small></span>
+        <span>Scarica PuliziaPC.exe<small>Windows 10/11 · 37 KB · porta la finestra</small></span>
       </a>
-      <a class="btn" href="#come">Come si usa</a>
+      <a class="btn" href="#avviso">Chrome lo blocca?</a>
     </div>
     <p class="fine">SHA-256: <code>e30e5810c002c1ac737fd4f9beba8aa67776e331e9cc25ed2f08449dd40329a4</code></p>
   </div>
@@ -178,7 +178,7 @@ Riavvio richiesto: <span class="m">sì</span></div>
 <section id="cosa">
   <div class="wrap">
     <h2>Cosa fa</h2>
-    <p class="sub">Quattro pulsanti, una cosa alla volta. Prima di cancellare, il programma chiede sempre conferma.</p>
+    <p class="sub">Quattro pulsanti, una cosa alla volta. Prima di cancellare, l'app chiede sempre conferma.</p>
     <div class="grid g3">
       <div class="card">
         <h3><span class="ico">1</span>Pulisce</h3>
@@ -263,20 +263,18 @@ Riavvio richiesto: <span class="m">sì</span></div>
 <section id="come">
   <div class="wrap">
     <h2>Come si usa</h2>
-    <p class="sub">Il primo passo serve una volta sola. Dopo, il programma si apre con un doppio clic.</p>
+    <p class="sub">Scarichi un file, fai doppio clic, premi i pulsanti. Niente da installare.</p>
     <div class="steps">
       <div class="step">
         <div>
-          <h3>Crea il programma</h3>
-          <p>Scarica <code>PuliziaPC.ps1</code> e mettilo in una cartella, per esempio sul Desktop. <b>Non fare doppio clic</b>: il doppio clic apre il Blocco note, è normale. Apri il Prompt dei comandi in quella cartella (scrivi <code>cmd</code> nella barra del percorso) e incolla il comando qui sotto.</p>
-          <pre class="codebox">powershell -ExecutionPolicy Bypass -File PuliziaPC.ps1</pre>
-          <p style="margin-top:10px"><button class="btn" id="copia" type="button">Copia il comando</button></p>
+          <h3>Scarica PuliziaPC.exe</h3>
+          <p>Un solo file, 37 KB. Mettilo in una cartella, per esempio sul Desktop. Non c'è un installer e non si aggiunge al menu Start.</p>
         </div>
       </div>
       <div class="step">
         <div>
           <h3>Apri l'app</h3>
-          <p>Dopo pochi secondi hai <code>PuliziaPC.exe</code> accanto al file. Da questo momento: doppio clic su <code>PuliziaPC.exe</code> e si apre la finestra. Nessuna console nera, nessun comando da ricordare.</p>
+          <p>Doppio clic su <code>PuliziaPC.exe</code>: si apre una finestra, non una console nera. Se Windows dice «file pericoloso»: <b>Altre info</b>, poi <b>Esegui comunque</b>. Se Chrome blocca il download, vedi la sezione <a href="#avviso">Avviso</a>.</p>
         </div>
       </div>
       <div class="step">
@@ -305,28 +303,27 @@ Riavvio richiesto: <span class="m">sì</span></div>
   <div class="wrap">
     <h2>Perché Windows e Chrome dicono "file pericoloso"</h2>
     <p class="sub">Il programma non ha una firma digitale. Windows e i browser si fidano dei file firmati: un file senza firma, preso da un sito nuovo, viene segnato come sospetto. Non vuol dire che c'è un virus: vuol dire che nessuno ha pagato la firma, che costa dai 200 € all'anno.</p>
-    <div class="grid g3">
-      <div class="card">
-        <h3><span class="ico">1 · Sblocca il file</span></h3>
-        <p>Clic destro sul file scaricato, poi <b>Proprietà</b>. In basso spunta <b>Sblocca</b> e premi <b>OK</b>. Poi aprilo.</p>
-      </div>
-      <div class="card">
-        <h3><span class="ico b">2 · Esegui comunque</span></h3>
-        <p>Se appare la schermata blu "Windows ha protetto il PC": <b>Altre info</b>, poi <b>Esegui comunque</b>.</p>
-      </div>
-      <div class="card">
-        <h3><span class="ico y">3 · Niente .exe</span></h3>
-        <p>Il file <code>.ps1</code> è testo: Chrome non lo blocca. Il programma viene creato sul tuo PC, quindi non ha nemmeno l'avviso di Windows.</p>
-        <p style="margin-top:10px"><a class="btn primary" href="PuliziaPC.ps1" download>Scarica PuliziaPC.ps1</a></p>
-      </div>
-    </div>
-    <div class="note">
+    <div class="note danger">
       <h3>Se Chrome scrive "Download pericoloso bloccato"</h3>
-      <p>Chrome blocca i file che possono far partire un programma: <code>.exe</code> e anche gli archivi <code>.zip</code> che ne contengono uno. Il blocco dipende dalla reputazione del sito, non dal contenuto. Le altre strade:</p>
+      <p>Chrome blocca gli <code>.exe</code> senza firma che arrivano da siti nuovi. Il blocco guarda la reputazione del sito, non il contenuto del file. Quattro strade, in ordine di preferenza.</p>
       <ul class="list yes" style="margin-top:10px">
-        <li><b>Scarica il <a href="scarica/PuliziaPC-sorgente.zip" download>codice (.zip)</a></b>: due file di testo, poi compili con un comando.</li>
-        <li><b>Il <a href="https://github.com/gattoitA-lab/pulizia-pc/releases">.exe già pronto</a></b> sta su GitHub Releases. Se Chrome lo blocca, apri il pannello dei download, clic sulla freccia accanto al file, poi <b>Conserva</b>.</li>
+        <li><b>Metti Chrome su "Protezione standard"</b> e riprova il download: apri <code>chrome://settings/security</code>, scegli <b>Protezione standard</b>, poi scarica di nuovo. Dopo il download puoi rimettere il livello di prima.</li>
+        <li><b>Conserva il file</b>: apri il pannello dei download di Chrome, clic sulla freccia accanto al file bloccato, poi <b>Conserva</b>.</li>
+        <li><b>Usa un altro browser</b>: Edge, Firefox o Opera. Oppure scarica il file su un telefono e passalo al PC con un cavo.</li>
+        <li><b>Niente .exe</b>: scarica <a href="PuliziaPC.ps1" download>PuliziaPC.ps1</a>. È testo, quindi non viene bloccato, e crea lo stesso programma sul tuo PC.</li>
       </ul>
+      <p style="margin-top:10px">Se niente funziona, usa l'ultima strada: è più lenta di un clic, ma arriva sempre allo stesso programma.</p>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h3><span class="ico">Dopo il download · Windows</span></h3>
+        <p>Clic destro sul file, poi <b>Proprietà</b>. In basso spunta <b>Sblocca</b> e premi <b>OK</b>. Se appare la schermata blu «Windows ha protetto il PC»: <b>Altre info</b>, poi <b>Esegui comunque</b>.</p>
+      </div>
+      <div class="card">
+        <h3><span class="ico b">Alternativa senza .exe</span></h3>
+        <p>Il file <code>.ps1</code> è testo: nessun blocco, nessun avviso. Lo esegui una volta e ottieni lo stesso <code>PuliziaPC.exe</code>.</p>
+        <p style="margin-top:10px"><a class="btn" href="PuliziaPC.ps1" download>Scarica PuliziaPC.ps1</a></p>
+      </div>
     </div>
   </div>
 </section>
@@ -339,10 +336,10 @@ Riavvio richiesto: <span class="m">sì</span></div>
       <div class="card">
         <h3><span class="ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#45e0a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg></span>Windows</h3>
         <p>Pulizia del disco, file vecchi e driver.</p>
-        <p style="margin-top:14px"><a class="btn primary" href="PuliziaPC.ps1" download>Scarica PuliziaPC.ps1</a></p>
-        <p class="fine">Un file di testo. Lo esegui e crea l'app sul tuo PC: Chrome non lo blocca e Windows non mostra avvisi.</p>
+        <p style="margin-top:14px"><a class="btn primary" href="https://github.com/gattoitA-lab/pulizia-pc/releases/download/v1.2/PuliziaPC.exe">Scarica PuliziaPC.exe</a></p>
+        <p class="fine">Un solo file, 37 KB. Porta la finestra del programma, nessuna console.</p>
+        <p style="margin-top:10px"><a class="btn" href="PuliziaPC.ps1" download>Se Chrome blocca: scarica PuliziaPC.ps1</a></p>
         <p style="margin-top:10px"><a class="btn" href="scarica/PuliziaPC-sorgente.zip" download>Scarica il codice (.zip)</a></p>
-        <p style="margin-top:10px"><a class="btn" href="https://github.com/gattoitA-lab/pulizia-pc/releases/download/v1.2/PuliziaPC.exe">Scarica il .exe già pronto</a></p>
         <p class="fine">SHA-256: <code>e30e5810c002c1ac737fd4f9beba8aa67776e331e9cc25ed2f08449dd40329a4</code> · <a href="scarica/SHA256.txt">file SHA256.txt</a> · <a href="scarica/PuliziaPC-sorgente.cs">codice sorgente</a></p>
       </div>
       <div class="card">
