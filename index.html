@@ -140,20 +140,20 @@ footer a{color:var(--muted)}
   <div>
     <span class="eyebrow">Windows 10 e 11 · gratis · nessuna installazione</span>
     <h1>Svuota il disco.<br><em>Trova i driver vecchi.</em></h1>
-    <p class="lead">Un solo file <code>.exe</code>: analizza, mostra quanti MB libererebbe e cancella solo i file che si possono rigenerare. I file di sistema restano dove sono.</p>
+    <p class="lead">Un solo file <code>.exe</code>: libera il disco, trova i file dimenticati da anni e aggiorna i driver. Alla fine ti chiede se riavviare. I file di sistema restano dove sono.</p>
     <div class="cta">
       <a class="btn primary" href="scarica/PuliziaPC.exe" download>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 19h16"/></svg>
-        <span>Scarica per Windows<small>PuliziaPC.exe · 23 KB · win 10/11</small></span>
+        <span>Scarica per Windows<small>PuliziaPC.exe · 33 KB · win 10/11</small></span>
       </a>
       <a class="btn" href="#come">Come si usa</a>
     </div>
-    <p class="fine">SHA-256: <code>eda8bad9d2081e120341d9d53eba2783e78bfe44bfc5c88473f31613345adfb0</code></p>
+    <p class="fine">SHA-256: <code>386e7e46850f1d01784ec10d219b14d8335dbfe00ab1a0741f1bbe97a9cd0513</code></p>
   </div>
 
   <div class="mock" aria-hidden="true">
     <div class="bar"><i></i><i></i><i></i><span>PuliziaPC.exe</span></div>
-<pre><span class="m">Pulizia PC — versione 1.0</span>
+<pre><span class="m">Pulizia PC — versione 1.1</span>
 
 <span class="b">[1/6]</span> File temporanei utente      <span class="g">1.842 MB</span>
 <span class="b">[2/6]</span> Cache browser              <span class="g">  620 MB</span>
@@ -165,7 +165,15 @@ footer a{color:var(--muted)}
 Totale liberabile: <span class="g">4.108 MB</span>
 File di sistema protetti: <span class="y">saltati</span>
 
-<span class="m">Cancello? (s/n)</span> _</pre>
+<span class="m">— DRIVER —</span>
+Aggiornamenti driver trovati: <span class="y">14</span>
+ 1) Realtek - LAN - PCIe GBE Family Controller
+ 2) Intel - System - 1914.12.0.1256
+ 3) ASMedia - USB - 1.16.38.1
+
+<span class="m">Installo? (s/n)</span> s
+<span class="g">Installazione completata.</span>
+<span class="m">Riavvio adesso? (s/n)</span> _</pre>
   </div>
 </div>
 
@@ -176,11 +184,11 @@ File di sistema protetti: <span class="y">saltati</span>
     <div class="grid g3">
       <div class="card">
         <h3><span class="ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#45e0a0" stroke-width="2.4" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></span>Pulisce</h3>
-        <p>Temporanei, cache dei browser, anteprime, cestino, aggiornamenti già installati. Roba che Windows ricrea da solo.</p>
+        <p>Temporanei, cache dei browser, anteprime, cestino, aggiornamenti già installati. E i file che non apri da anni, con il tuo permesso.</p>
       </div>
       <div class="card">
-        <h3><span class="ico b"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5aa9ff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span>Controlla i driver</h3>
-        <p>Elenca i driver installati, mostra la data e segnala quelli vecchi di più di due anni.</p>
+        <h3><span class="ico b"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5aa9ff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span>Aggiorna i driver</h3>
+        <p>Cerca gli aggiornamenti firmati dei driver e li installa da solo, dentro il programma. Alla fine chiede se riavviare.</p>
       </div>
       <div class="card">
         <h3><span class="ico y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffc857" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>Non rompe nulla</h3>
@@ -200,7 +208,7 @@ File di sistema protetti: <span class="y">saltati</span>
         <ul class="list no">
           <li><b>Cartelle di Windows</b> — System32, SysWOW64, WinSxS, System</li>
           <li><b>Driver installati</b> — DriverStore e la cartella <span style="font-family:var(--mono);font-size:13px">INF</span></li>
-          <li><b>I tuoi file</b> — Documenti, Immagini, Video, Download, Desktop</li>
+          <li><b>I tuoi file</b> — Documenti, Immagini, Video, Download, Desktop: solo dalla voce "File vecchi", dopo che vedi l'elenco e confermi</li>
           <li><b>Programmi installati</b> — Program Files e Program Files (x86)</li>
           <li><b>Registro e impostazioni</b> — il programma non scrive nel registro</li>
           <li><b>Partizioni e avvio</b> — nessuna modifica a boot, BCD o dischi</li>
@@ -234,22 +242,22 @@ File di sistema protetti: <span class="y">saltati</span>
         <ul class="list">
           <li>Legge l'elenco dei dispositivi e dei driver installati</li>
           <li>Mostra nome, produttore, versione e data di ogni driver</li>
-          <li>Elenco a parte per i driver più vecchi di due anni</li>
-          <li>Apre la pagina di Windows Update o il catalogo Microsoft, se scegli tu</li>
+          <li>Cerca gli aggiornamenti firmati e li installa dentro il programma</li>
+          <li>Alla fine chiede: riavvio adesso, sì o no</li>
         </ul>
       </div>
       <div class="card">
         <h3><span class="ico y">Cosa non fa</span></h3>
         <ul class="list no">
-          <li>Non scarica driver da solo</li>
-          <li>Non installa driver al posto di Windows Update</li>
-          <li>Non tocca i driver già installati</li>
+          <li>Non scarica driver da siti non ufficiali</li>
+          <li>Non installa niente senza il tuo sì</li>
+          <li>Non apre la finestra di Windows Update: fa tutto lui</li>
         </ul>
       </div>
     </div>
     <div class="note danger">
-      <h3>Perché nessun programma aggiorna "i driver di qualsiasi PC"</h3>
-      <p>Un driver è scritto per un modello preciso di scheda o di PC. Il driver giusto per una scheda video non funziona su una diversa: se lo forzi, lo schermo può restare nero. Chi promette di aggiornare tutto in automatico di solito scarica pacchetti generici, e a volte chiede soldi per un abbonamento. Il modo sicuro è: Windows Update per i driver firmati, il sito del produttore del PC per il resto. Questo programma ti dice <b>quali</b> driver sono vecchi, poi apri il canale giusto con un clic.</p>
+      <h3>Da dove arrivano i driver</h3>
+      <p>Il programma interroga il servizio Microsoft Update, la stessa fonte di Windows Update, ma senza aprire la sua finestra: vede solo i driver firmati che Microsoft offre per il tuo PC, li scarica e li installa. Un driver è scritto per un modello preciso di scheda: se ne forzi uno sbagliato, lo schermo può restare nero. Per questo il programma non prende driver da siti a caso. Se il servizio non ha niente di nuovo, i driver più recenti stanno sul sito del produttore del PC: il programma te lo dice e si ferma.</p>
     </div>
   </div>
 </section>
@@ -278,8 +286,14 @@ File di sistema protetti: <span class="y">saltati</span>
       </div>
       <div class="step">
         <div>
-          <h3>Scegli "Driver" per il controllo</h3>
-          <p>Leggi l'elenco dei driver vecchi. Se vuoi aggiornare, ti apre Windows Update.</p>
+          <h3>Scegli "File vecchi"</h3>
+          <p>Elenca i file che non apri da più di due anni, o da quanti anni scegli tu. Puoi spostarli in una cartella <code>Da-controllare</code>, oppure cancellarli: per cancellare devi scrivere <code>CANCELLA</code>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Scegli "Driver"</h3>
+          <p>Cerca gli aggiornamenti firmati, li mostra e li installa se rispondi <code>s</code>. Serve l'amministratore: se non lo sei, il programma si riapre da solo con i permessi. Alla fine chiede se riavviare: rispondi <code>s</code> e il PC si riavvia dopo 15 secondi.</p>
         </div>
       </div>
     </div>
@@ -299,7 +313,7 @@ File di sistema protetti: <span class="y">saltati</span>
         <h3><span class="ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#45e0a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg></span>Windows</h3>
         <p>Pulizia del disco e controllo driver.</p>
         <p style="margin-top:14px"><a class="btn primary" href="scarica/PuliziaPC.exe" download>Scarica PuliziaPC.exe</a></p>
-        <p class="fine">SHA-256: <code>eda8bad9d2081e120341d9d53eba2783e78bfe44bfc5c88473f31613345adfb0</code> · <a href="scarica/SHA256.txt">file SHA256.txt</a> · <a href="scarica/PuliziaPC-sorgente.cs">codice sorgente</a></p>
+        <p class="fine">SHA-256: <code>386e7e46850f1d01784ec10d219b14d8335dbfe00ab1a0741f1bbe97a9cd0513</code> · <a href="scarica/SHA256.txt">file SHA256.txt</a> · <a href="scarica/PuliziaPC-sorgente.cs">codice sorgente</a></p>
       </div>
       <div class="card">
         <h3><span class="ico b">Android</span></h3>
@@ -336,6 +350,7 @@ File di sistema protetti: <span class="y">saltati</span>
   <div class="wrap">
     <h2>Domande</h2>
     <details><summary>Il sito di GitHub Pages installa il programma da solo?</summary><div class="body"><p>No. Un sito web non può installare nulla sul tuo PC: i browser lo impediscono, per sicurezza. GitHub Pages ospita solo il file. Il download lo avvii tu, con un doppio clic. Un sito che "installa da solo" sarebbe un rischio, non una funzione.</p></div></details>
+    <details><summary>I driver si aggiornano dentro il programma?</summary><div class="body"><p>Sì. Il programma interroga il servizio Microsoft Update, lo stesso che usa Windows Update, ma senza aprire la sua finestra. Vede solo i driver firmati che Microsoft offre per il tuo PC, li scarica e li installa. Se il servizio non ha niente di nuovo, i driver più recenti stanno sul sito del produttore del PC.</p></div></details>
     <details><summary>Il programma è firmato?</summary><div class="body"><p>No, non ha una firma digitale. Una firma costa circa 200 € all'anno. Senza firma, Windows mostra l'avviso di SmartScreen. Il codice sorgente è pubblico: puoi leggerlo tutto in pochi minuti, sono circa 600 righe.</p></div></details>
     <details><summary>Cosa succede se due programmi usano lo stesso file temporaneo?</summary><div class="body"><p>Il file è bloccato dal sistema. Il programma non insiste: lo salta, lo conta e va avanti. Nessun file viene forzato con metodi che possono corrompere il disco.</p></div></details>
     <details><summary>Quanto spazio libera di solito?</summary><div class="body"><p>Dipende. Da 500 MB a 6 GB, di solito. La voce più grande è la cache di Windows Update dopo un aggiornamento di sistema importante. In Windows 11 esiste anche Impostazioni → Sistema → Archiviazione → Sensori, che fa una parte di questo lavoro: puoi usarlo al posto di questo programma, se preferisci.</p></div></details>
