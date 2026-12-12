@@ -44,10 +44,16 @@ $codice = @'
 
 [System.IO.File]::WriteAllText($sorgente, $codice, (New-Object System.Text.UTF8Encoding($false)))
 
+# Icona del programma, dentro questo stesso file.
+$icona = Join-Path $lavoro "icona.ico"
+[System.IO.File]::WriteAllBytes($icona, [Convert]::FromBase64String(@'
+@@ICONA@@
+'@))
+
 $exe = Join-Path $qui "PuliziaPC.exe"
 Write-Host ""
 Write-Host "Compilo il programma..."
-& $csc /nologo /target:winexe /platform:anycpu /optimize+ /codepage:65001 /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$exe" $sorgente
+& $csc /nologo /target:winexe /platform:anycpu /optimize+ /codepage:65001 /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll "/win32icon:$icona" "/out:$exe" $sorgente
 if ($LASTEXITCODE -ne 0) {
     Write-Host "Compilazione non riuscita."
     Read-Host "Premi Invio per chiudere"

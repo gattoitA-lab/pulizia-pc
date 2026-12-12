@@ -10,9 +10,14 @@ if (-not (Test-Path $csc)) { throw "csc.exe non trovato: installa .NET Framework
 $out = Join-Path $root "scarica"
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 
+# Icona del programma: la crea tools\make-icon.ps1 se manca.
+$ico = Join-Path $root "tools\icona.ico"
+if (-not (Test-Path $ico)) { & (Join-Path $root "tools\make-icon.ps1") }
+
 # /target:winexe = applicazione con finestra, senza console nera.
 & $csc /nologo /target:winexe /platform:anycpu /optimize+ /codepage:65001 `
     /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll `
+    "/win32icon:$ico" `
     "/out:$out\PuliziaPC.exe" `
     "$root\src\Program.cs"
 
@@ -66,7 +71,8 @@ $tpl = Join-Path $root "tools\PuliziaPC.template.ps1"
 if (Test-Path $tpl) {
     $modello = [System.IO.File]::ReadAllText($tpl, [System.Text.Encoding]::UTF8)
     $cs = [System.IO.File]::ReadAllText("$root\src\Program.cs", [System.Text.Encoding]::UTF8)
-    $ps1 = $modello.Replace("@@CODICE@@", $cs)
+    $icoB64 = [Convert]::ToBase64String([System.IO.File]::ReadAllBytes($ico))
+    $ps1 = $modello.Replace("@@CODICE@@", $cs).Replace("@@ICONA@@", $icoB64)
     # Con BOM: PowerShell 5.1 legge i .ps1 senza BOM come ANSI e rompe gli accenti.
     [System.IO.File]::WriteAllText((Join-Path $root "PuliziaPC.ps1"), $ps1, (New-Object System.Text.UTF8Encoding($true)))
     Copy-Item (Join-Path $root "PuliziaPC.ps1") (Join-Path $out "PuliziaPC.ps1") -Force

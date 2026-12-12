@@ -1,0 +1,7 @@
+# I file che si scaricano dal sito devono arrivare identici a come sono nel progetto.
+# Senza questo, git converte le fine riga e gli script .sh non partono su Linux.
+scarica/** -text
+portable/** -text
+*.exe -text
+*.ico -text
+*.zip -text
