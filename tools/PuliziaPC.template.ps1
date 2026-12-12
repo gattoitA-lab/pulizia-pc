@@ -1,0 +1,50 @@
+# Pulizia PC - crea il programma sul tuo PC, senza scaricare nessun .exe.
+#
+# Come si usa:
+#   1. Metti questo file in una cartella, per esempio sul Desktop.
+#   2. Apri il Prompt dei comandi in quella cartella (scrivi cmd nella barra del percorso).
+#   3. Scrivi:  powershell -ExecutionPolicy Bypass -File PuliziaPC.ps1
+#
+# Il programma esce nella stessa cartella, come PuliziaPC.exe.
+
+$ErrorActionPreference = "Stop"
+
+$csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+if (-not (Test-Path $csc)) { $csc = "C:\Windows\Microsoft.NET\Framework\v4.0.30319\csc.exe" }
+if (-not (Test-Path $csc)) {
+    Write-Host "Compilatore non trovato. Serve .NET Framework 4, presente su Windows 10 e 11."
+    Read-Host "Premi Invio per chiudere"
+    exit 1
+}
+
+$qui = Split-Path -Parent $MyInvocation.MyCommand.Path
+$lavoro = Join-Path $env:TEMP ("pulizia-pc-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $lavoro -Force | Out-Null
+$sorgente = Join-Path $lavoro "Program.cs"
+
+$codice = @'
+@@CODICE@@
+'@
+
+[System.IO.File]::WriteAllText($sorgente, $codice, (New-Object System.Text.UTF8Encoding($false)))
+
+$exe = Join-Path $qui "PuliziaPC.exe"
+Write-Host ""
+Write-Host "Compilo il programma..."
+& $csc /nologo /target:exe /platform:anycpu /optimize+ /codepage:65001 /r:System.Management.dll "/out:$exe" $sorgente
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Compilazione non riuscita."
+    Read-Host "Premi Invio per chiudere"
+    exit 1
+}
+Remove-Item $lavoro -Recurse -Force -ErrorAction SilentlyContinue
+
+Write-Host ""
+Write-Host "Fatto: $exe"
+Write-Host ("Impronta SHA-256: " + (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower())
+Write-Host ""
+Write-Host "Il programma non ha una firma digitale: se Windows mostra un avviso,"
+Write-Host "scegli Altre info, poi Esegui comunque."
+Write-Host ""
+$r = Read-Host "Apro il programma adesso? (s/n)"
+if ($r -eq "s" -or $r -eq "si" -or $r -eq "sì") { Start-Process $exe }

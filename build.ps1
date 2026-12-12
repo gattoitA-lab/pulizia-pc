@@ -57,6 +57,19 @@ Copy-Item "$root\src\Program.cs" (Join-Path $tmp "src") -Force
 Compress-Archive -Path (Join-Path $tmp "*") -DestinationPath $zipSrc -Force
 Remove-Item $tmp -Recurse -Force
 
+# Crea PuliziaPC.ps1: un solo file di testo che compila il programma sul PC dell'utente.
+# Chrome non blocca i file di testo, quindi questa e' la strada che funziona sempre.
+$tpl = Join-Path $root "tools\PuliziaPC.template.ps1"
+if (Test-Path $tpl) {
+    $modello = [System.IO.File]::ReadAllText($tpl, [System.Text.Encoding]::UTF8)
+    $cs = [System.IO.File]::ReadAllText("$root\src\Program.cs", [System.Text.Encoding]::UTF8)
+    $ps1 = $modello.Replace("@@CODICE@@", $cs)
+    # Con BOM: PowerShell 5.1 legge i .ps1 senza BOM come ANSI e rompe gli accenti.
+    [System.IO.File]::WriteAllText((Join-Path $root "PuliziaPC.ps1"), $ps1, (New-Object System.Text.UTF8Encoding($true)))
+    Copy-Item (Join-Path $root "PuliziaPC.ps1") (Join-Path $out "PuliziaPC.ps1") -Force
+    Write-Host "PuliziaPC.ps1 creato"
+}
+
 # Aggiorna impronta e peso nella pagina, cosi' non restano mai vecchi.
 $html = Join-Path $root "index.html"
 if (Test-Path $html) {

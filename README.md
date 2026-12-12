@@ -12,12 +12,22 @@ Il programma **non** cancella file di sistema: ha una lista bianca chiusa di car
 
 ```
 index.html                     sito (una pagina)
+PuliziaPC.ps1                  un file di testo: compila il programma sul PC dell'utente
 scarica/PuliziaPC.exe          programma compilato (33 KB)
+scarica/PuliziaPC.zip          pacchetto con exe, impronta e istruzioni
+scarica/PuliziaPC-sorgente.zip pacchetto con build.ps1 e src/Program.cs
 scarica/PuliziaPC-sorgente.cs  copia del sorgente per chi vuole leggerlo
 scarica/SHA256.txt             impronta del file
 src/Program.cs                 sorgente C#
-build.ps1                      compila l'exe con csc.exe di Windows
+tools/PuliziaPC.template.ps1   modello usato per generare PuliziaPC.ps1
+build.ps1                      compila l'exe e rigenera PuliziaPC.ps1
 ```
+
+## Perché il download principale è un .ps1
+
+Chrome blocca i file che possono far partire un programma: `.exe` e anche gli archivi `.zip` che ne contengono uno. Il blocco dipende dalla reputazione del sito, non dal contenuto. Un file di testo non può far partire niente, quindi passa sempre.
+
+`PuliziaPC.ps1` contiene il codice C# dentro di sé. Quando lo esegui, scrive il sorgente in una cartella temporanea, chiama `csc.exe` e mette `PuliziaPC.exe` accanto a sé. Il programma nasce sul PC dell'utente: nessun blocco del browser e nessun avviso di SmartScreen.
 
 ## Compilare
 

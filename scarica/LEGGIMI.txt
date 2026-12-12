@@ -7,7 +7,7 @@ Non e' un virus: e' l'assenza della firma. Due modi per aprirlo:
 2) Se appare la schermata blu: Altre info, poi Esegui comunque.
 
 Impronta SHA-256 (deve essere uguale a quella del sito):
-7f659ca263f9bd6e6f58742c18ef47d677e9cfcf1f34ee996215c6c36fd2add6
+0f612834695ccd0add71b8a61f0de84e9a4fd49e8f3ce6439886b37e023d9fdf
 
 Il codice sorgente e' in PuliziaPC-sorgente.cs: puoi leggerlo tutto.
 Per compilartelo da solo usa build.ps1 nella cartella del codice.
