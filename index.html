@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pulizia PC — pulisci il disco, controlla i driver</title>
+<meta name="description" content="Strumento gratuito per Windows: elimina i file inutili e trova i driver vecchi. Non tocca i file di sistema.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b1220'/><path d='M20 34l7 7 16-18' fill='none' stroke='%2345e0a0' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+:root{
+  --bg:#070b13; --bg2:#0c1322; --panel:#101a2c; --panel2:#0b1421;
+  --line:#1e2f4a; --ink:#e8eefc; --muted:#8ea3c4;
+  --mint:#45e0a0; --blue:#5aa9ff; --amber:#ffc857; --red:#ff6b6b;
+  --f:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --r:16px;
+}
+@media (prefers-color-scheme: light){
+  :root{--bg:#f4f7fd;--bg2:#ffffff;--panel:#ffffff;--panel2:#eef3fb;--line:#d5e0f0;--ink:#0d1a2b;--muted:#5a6d8a;--mint:#0a9c6a;--blue:#1f6feb;--amber:#a86b00;--red:#c0392b}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f);
+  background-image:radial-gradient(circle at 15% -5%,rgba(90,169,255,.16),transparent 45%),radial-gradient(circle at 85% 0%,rgba(69,224,160,.13),transparent 42%);
+  background-repeat:no-repeat}
+img{max-width:100%;display:block}
+a{color:var(--blue)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+h1,h2,h3{line-height:1.15;margin:0;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0}
+
+/* Barra */
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:center;gap:12px;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.01em}
+.brand svg{flex:none}
+.hnav{margin-left:auto;display:flex;gap:18px;font-size:14px}
+.hnav a{color:var(--muted);text-decoration:none}
+.hnav a:hover{color:var(--ink)}
+@media(max-width:700px){.hnav{display:none}}
+
+/* Eroe */
+.hero{padding:64px 0 40px;display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center}
+@media(max-width:880px){.hero{grid-template-columns:1fr;padding:40px 0 24px;gap:28px}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mint);
+  border:1px solid color-mix(in srgb,var(--mint) 40%,transparent);background:color-mix(in srgb,var(--mint) 10%,transparent);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+h1{font-size:clamp(30px,5.2vw,50px);font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--mint),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:18px;margin-top:16px;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;font-weight:650;font-size:15.5px;padding:14px 22px;border-radius:12px;text-decoration:none;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);transition:transform .12s,box-shadow .12s,border-color .12s}
+.btn:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--mint) 55%,var(--line))}
+.btn.primary{background:linear-gradient(160deg,#2ee59d,#12a6d8);color:#04140f;border-color:transparent;box-shadow:0 10px 28px -12px rgba(46,229,157,.75)}
+.btn.primary:hover{box-shadow:0 14px 34px -12px rgba(46,229,157,.9)}
+.btn small{display:block;font-weight:500;font-size:12px;opacity:.75}
+.fine{font-size:13px;color:var(--muted);margin-top:14px}
+.fine code{font-family:var(--mono);font-size:12px;background:var(--panel2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;word-break:break-all}
+
+/* Finestra finta */
+.mock{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel2);box-shadow:0 30px 70px -35px rgba(0,0,0,.8)}
+.mock .bar{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+.mock .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.mock .bar span{margin-left:6px;font:12px var(--mono);color:var(--muted)}
+.mock pre{margin:0;padding:16px;font:12.5px/1.75 var(--mono);color:#c8d8f0;overflow-x:auto;white-space:pre}
+.mock .g{color:var(--mint)}.mock .b{color:var(--blue)}.mock .y{color:var(--amber)}.mock .m{color:#7d90ae}
+
+/* Sezioni */
+section{padding:54px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(23px,3.4vw,31px);font-weight:750}
+.sub{color:var(--muted);margin-top:10px;max-width:62ch}
+.grid{display:grid;gap:16px;margin-top:28px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:820px){.g3,.g2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card h3{font-size:17px;display:flex;align-items:center;gap:9px}
+.card p{color:var(--muted);font-size:14.5px;margin-top:8px}
+.ico{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--mint) 16%,transparent);border:1px solid color-mix(in srgb,var(--mint) 35%,transparent)}
+.ico.b{background:color-mix(in srgb,var(--blue) 16%,transparent);border-color:color-mix(in srgb,var(--blue) 35%,transparent)}
+.ico.y{background:color-mix(in srgb,var(--amber) 16%,transparent);border-color:color-mix(in srgb,var(--amber) 35%,transparent)}
+
+ul.list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+ul.list li{display:flex;gap:10px;font-size:14.5px;color:var(--muted);align-items:flex-start}
+ul.list li b{color:var(--ink);font-weight:600}
+ul.list li::before{content:"";flex:none;width:6px;height:6px;margin-top:8px;border-radius:50%;background:var(--mint)}
+ul.list.no li::before{background:var(--red)}
+ul.list.yes li::before{background:var(--blue)}
+
+.steps{counter-reset:s;display:grid;gap:14px;margin-top:26px}
+.step{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.step::before{counter-increment:s;content:counter(s);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;
+  background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--blue);border:1px solid color-mix(in srgb,var(--blue) 40%,transparent)}
+.step h3{font-size:15.5px}
+.step p{color:var(--muted);font-size:14px;margin-top:4px}
+.step code{font-family:var(--mono);font-size:12.5px;background:var(--panel2);border:1px solid var(--line);padding:1px 6px;border-radius:6px}
+
+.note{border:1px solid color-mix(in srgb,var(--amber) 38%,var(--line));background:color-mix(in srgb,var(--amber) 8%,transparent);border-radius:var(--r);padding:18px 20px;margin-top:26px}
+.note h3{color:var(--amber);font-size:16px;display:flex;gap:9px;align-items:center}
+.note p{color:var(--muted);font-size:14.5px;margin-top:8px}
+.note.danger{border-color:color-mix(in srgb,var(--red) 38%,var(--line));background:color-mix(in srgb,var(--red) 8%,transparent)}
+.note.danger h3{color:var(--red)}
+
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0;margin-top:10px}
+details summary{cursor:pointer;padding:14px 18px;font-weight:600;font-size:15px;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";color:var(--muted);font-weight:700}
+details[open] summary::after{content:"–"}
+details .body{padding:0 18px 16px;color:var(--muted);font-size:14.5px}
+details .body p+p{margin-top:10px}
+
+footer{border-top:1px solid var(--line);padding:30px 0 60px;color:var(--muted);font-size:13.5px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+footer a{color:var(--muted)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hrow">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0b1220"/><path d="M20 34l7 7 16-18" fill="none" stroke="#45e0a0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Pulizia PC
+    </div>
+    <nav class="hnav">
+      <a href="#cosa">Cosa fa</a>
+      <a href="#sicurezza">Cosa non tocca</a>
+      <a href="#driver">Driver</a>
+      <a href="#android">Android</a>
+      <a href="#scarica">Scarica</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<div class="wrap hero">
+  <div>
+    <span class="eyebrow">Windows 10 e 11 · gratis · nessuna installazione</span>
+    <h1>Svuota il disco.<br><em>Trova i driver vecchi.</em></h1>
+    <p class="lead">Un solo file <code>.exe</code>: analizza, mostra quanti MB libererebbe e cancella solo i file che si possono rigenerare. I file di sistema restano dove sono.</p>
+    <div class="cta">
+      <a class="btn primary" href="scarica/PuliziaPC.exe" download>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 19h16"/></svg>
+        <span>Scarica per Windows<small>PuliziaPC.exe · 23 KB · win 10/11</small></span>
+      </a>
+      <a class="btn" href="#come">Come si usa</a>
+    </div>
+    <p class="fine">SHA-256: <code>eda8bad9d2081e120341d9d53eba2783e78bfe44bfc5c88473f31613345adfb0</code></p>
+  </div>
+
+  <div class="mock" aria-hidden="true">
+    <div class="bar"><i></i><i></i><i></i><span>PuliziaPC.exe</span></div>
+<pre><span class="m">Pulizia PC — versione 1.0</span>
+
+<span class="b">[1/6]</span> File temporanei utente      <span class="g">1.842 MB</span>
+<span class="b">[2/6]</span> Cache browser              <span class="g">  620 MB</span>
+<span class="b">[3/6]</span> Temporanei di Windows      <span class="g">  310 MB</span>
+<span class="b">[4/6]</span> Anteprime e icone         <span class="g">   94 MB</span>
+<span class="b">[5/6]</span> Aggiornamenti già installati<span class="g"> 1.205 MB</span>
+<span class="b">[6/6]</span> Cestino                   <span class="g">   37 MB</span>
+
+Totale liberabile: <span class="g">4.108 MB</span>
+File di sistema protetti: <span class="y">saltati</span>
+
+<span class="m">Cancello? (s/n)</span> _</pre>
+  </div>
+</div>
+
+<section id="cosa">
+  <div class="wrap">
+    <h2>Cosa fa</h2>
+    <p class="sub">Tre compiti, uno alla volta, sempre dopo un elenco di cosa verrà toccato.</p>
+    <div class="grid g3">
+      <div class="card">
+        <h3><span class="ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#45e0a0" stroke-width="2.4" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></span>Pulisce</h3>
+        <p>Temporanei, cache dei browser, anteprime, cestino, aggiornamenti già installati. Roba che Windows ricrea da solo.</p>
+      </div>
+      <div class="card">
+        <h3><span class="ico b"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5aa9ff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span>Controlla i driver</h3>
+        <p>Elenca i driver installati, mostra la data e segnala quelli vecchi di più di due anni.</p>
+      </div>
+      <div class="card">
+        <h3><span class="ico y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffc857" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>Non rompe nulla</h3>
+        <p>Prima di cancellare, ogni cartella passa un controllo. Se non è nella lista sicura, la salta.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sicurezza">
+  <div class="wrap">
+    <h2>Cosa non tocca</h2>
+    <p class="sub">Il programma ha una lista bianca chiusa. Tutto ciò che non è dentro la lista viene ignorato, anche se sembra spazzatura.</p>
+    <div class="grid g2">
+      <div class="card">
+        <h3><span class="ico y">Mai cancellati</span></h3>
+        <ul class="list no">
+          <li><b>Cartelle di Windows</b> — System32, SysWOW64, WinSxS, System</li>
+          <li><b>Driver installati</b> — DriverStore e la cartella <span style="font-family:var(--mono);font-size:13px">INF</span></li>
+          <li><b>I tuoi file</b> — Documenti, Immagini, Video, Download, Desktop</li>
+          <li><b>Programmi installati</b> — Program Files e Program Files (x86)</li>
+          <li><b>Registro e impostazioni</b> — il programma non scrive nel registro</li>
+          <li><b>Partizioni e avvio</b> — nessuna modifica a boot, BCD o dischi</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="ico">Cancellati, perché si rigenerano</span></h3>
+        <ul class="list yes">
+          <li>File in <span style="font-family:var(--mono);font-size:13px">%TEMP%</span> e <span style="font-family:var(--mono);font-size:13px">C:\Windows\Temp</span></li>
+          <li>Cache di Chrome, Edge e Firefox (non le password, non i preferiti)</li>
+          <li>Anteprime miniature e cache icone di Explorer</li>
+          <li>File di aggiornamento già installati</li>
+          <li>Cestino, solo se lo chiedi tu</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">
+      <h3>Perché la lista è chiusa</h3>
+      <p>Un programma che cancella "qualsiasi file inutile" decide da solo cosa è inutile. Se sbaglia di poco, il PC non parte più. Qui la decisione è presa prima: le cartelle nella lista bianca sono quelle che Windows ricrea al riavvio. Se un file è bloccato da un programma aperto, viene saltato e non forzato.</p>
+    </div>
+  </div>
+</section>
+
+<section id="driver">
+  <div class="wrap">
+    <h2>Come funzionano i driver</h2>
+    <p class="sub">Qui serve chiarezza, perché è la parte che può fare danni.</p>
+    <div class="grid g2">
+      <div class="card">
+        <h3><span class="ico b">Cosa fa davvero</span></h3>
+        <ul class="list">
+          <li>Legge l'elenco dei dispositivi e dei driver installati</li>
+          <li>Mostra nome, produttore, versione e data di ogni driver</li>
+          <li>Elenco a parte per i driver più vecchi di due anni</li>
+          <li>Apre la pagina di Windows Update o il catalogo Microsoft, se scegli tu</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="ico y">Cosa non fa</span></h3>
+        <ul class="list no">
+          <li>Non scarica driver da solo</li>
+          <li>Non installa driver al posto di Windows Update</li>
+          <li>Non tocca i driver già installati</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note danger">
+      <h3>Perché nessun programma aggiorna "i driver di qualsiasi PC"</h3>
+      <p>Un driver è scritto per un modello preciso di scheda o di PC. Il driver giusto per una scheda video non funziona su una diversa: se lo forzi, lo schermo può restare nero. Chi promette di aggiornare tutto in automatico di solito scarica pacchetti generici, e a volte chiede soldi per un abbonamento. Il modo sicuro è: Windows Update per i driver firmati, il sito del produttore del PC per il resto. Questo programma ti dice <b>quali</b> driver sono vecchi, poi apri il canale giusto con un clic.</p>
+    </div>
+  </div>
+</section>
+
+<section id="come">
+  <div class="wrap">
+    <h2>Come si usa</h2>
+    <div class="steps">
+      <div class="step">
+        <div>
+          <h3>Scarica e apri il file</h3>
+          <p>Un doppio clic su <code>PuliziaPC.exe</code>. Non c'è un installer e non si aggiunge al menu Start. Se vuoi, mettilo sul Desktop e cancella il file quando hai finito.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Scegli "Analizza"</h3>
+          <p>Il programma legge le dimensioni di ogni cartella della lista bianca. Non cancella niente in questa fase.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Scegli "Pulisci"</h3>
+          <p>Vedi di nuovo il totale e rispondi <code>s</code> per confermare. Per liberare anche <code>C:\Windows\Temp</code> e i file di Windows Update, apri il programma come amministratore: clic destro, "Esegui come amministratore".</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Scegli "Driver" per il controllo</h3>
+          <p>Leggi l'elenco dei driver vecchi. Se vuoi aggiornare, ti apre Windows Update.</p>
+        </div>
+      </div>
+    </div>
+    <div class="note">
+      <h3>Windows Defender mostrerà un avviso</h3>
+      <p>Un <code>.exe</code> nuovo e senza firma digitale fa scattare l'avviso "Windows ha protetto il PC". Su un file appena scaricato è normale: SmartScreen non conosce ancora quel file. Per aprirlo: <b>Altre info</b> → <b>Esegui comunque</b>. Il codice sorgente è nella pagina, così puoi leggere cosa fa prima di eseguirlo. Se non ti fidi, non eseguirlo: è la scelta giusta.</p>
+    </div>
+  </div>
+</section>
+
+<section id="scarica">
+  <div class="wrap">
+    <h2>Scarica</h2>
+    <p class="sub">Un file, nessuna dipendenza da installare. Serve Windows 10 o 11 con .NET Framework 4, che è già presente su tutti i PC aggiornati.</p>
+    <div class="grid g2">
+      <div class="card">
+        <h3><span class="ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#45e0a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg></span>Windows</h3>
+        <p>Pulizia del disco e controllo driver.</p>
+        <p style="margin-top:14px"><a class="btn primary" href="scarica/PuliziaPC.exe" download>Scarica PuliziaPC.exe</a></p>
+        <p class="fine">SHA-256: <code>eda8bad9d2081e120341d9d53eba2783e78bfe44bfc5c88473f31613345adfb0</code> · <a href="scarica/SHA256.txt">file SHA256.txt</a> · <a href="scarica/PuliziaPC-sorgente.cs">codice sorgente</a></p>
+      </div>
+      <div class="card">
+        <h3><span class="ico b">Android</span></h3>
+        <p>Per Android non c'è un APK, e non è una dimenticanza. Leggi il riquadro qui sotto per il motivo.</p>
+        <p style="margin-top:14px"><a class="btn" href="#android">Perché no</a></p>
+      </div>
+    </div>
+    <p style="margin-top:16px"><a href="https://github.com/gattoitA-lab/pulizia-pc">Codice sorgente su GitHub</a></p>
+  </div>
+</section>
+
+<section id="android">
+  <div class="wrap">
+    <h2>Perché non c'è un APK</h2>
+    <p class="sub">Su Android un'app non può fare le due cose che chiedi. Non è una limitazione del programma: è il sistema che lo impedisce.</p>
+    <div class="grid g2">
+      <div class="card">
+        <h3><span class="ico y">Pulire il disco</span></h3>
+        <p>Dalla versione 11, Android dà a ogni app una cartella chiusa. Un'app non può leggere né cancellare i file delle altre app, e non può toccare la partizione di sistema. Le app "cleaner" che trovi sugli store possono solo svuotare la cache di loro stesse, oppure ti fanno cancellare i file a mano, uno per uno. Se un'app promette di più, chiede i permessi di root: sbloccare il telefono, perdere la garanzia e rischiare di bloccarlo.</p>
+      </div>
+      <div class="card">
+        <h3><span class="ico y">Aggiornare i driver</span></h3>
+        <p>Su Android i driver sono dentro il kernel, in una partizione firmata di sola lettura. Nessuna app può sostituirli, nemmeno con i permessi di root. Gli aggiornamenti arrivano dal produttore del telefono, tramite l'aggiornamento di sistema. Un APK che promette "driver nuovi per qualsiasi dispositivo" non può mantenerlo.</p>
+      </div>
+    </div>
+    <div class="note">
+      <h3>Allora cosa puoi fare sul telefono</h3>
+      <p>Impostazioni → Archiviazione → "Libera spazio": Android stesso propone la pulizia di cache e file grandi. Per i driver, aggiorna il sistema da Impostazioni → Aggiornamenti software. Sono gli unici due canali che funzionano.</p>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Domande</h2>
+    <details><summary>Il sito di GitHub Pages installa il programma da solo?</summary><div class="body"><p>No. Un sito web non può installare nulla sul tuo PC: i browser lo impediscono, per sicurezza. GitHub Pages ospita solo il file. Il download lo avvii tu, con un doppio clic. Un sito che "installa da solo" sarebbe un rischio, non una funzione.</p></div></details>
+    <details><summary>Il programma è firmato?</summary><div class="body"><p>No, non ha una firma digitale. Una firma costa circa 200 € all'anno. Senza firma, Windows mostra l'avviso di SmartScreen. Il codice sorgente è pubblico: puoi leggerlo tutto in pochi minuti, sono circa 600 righe.</p></div></details>
+    <details><summary>Cosa succede se due programmi usano lo stesso file temporaneo?</summary><div class="body"><p>Il file è bloccato dal sistema. Il programma non insiste: lo salta, lo conta e va avanti. Nessun file viene forzato con metodi che possono corrompere il disco.</p></div></details>
+    <details><summary>Quanto spazio libera di solito?</summary><div class="body"><p>Dipende. Da 500 MB a 6 GB, di solito. La voce più grande è la cache di Windows Update dopo un aggiornamento di sistema importante. In Windows 11 esiste anche Impostazioni → Sistema → Archiviazione → Sensori, che fa una parte di questo lavoro: puoi usarlo al posto di questo programma, se preferisci.</p></div></details>
+    <details><summary>Il programma invia dati da qualche parte?</summary><div class="body"><p>No. Non fa nessuna richiesta di rete e non ha telemetria. Tutto avviene sul tuo PC e finisce quando chiudi la finestra.</p></div></details>
+  </div>
+</section>
+
+</main>
+
+<div class="wrap">
+  <footer>
+    <span>Pulizia PC · strumento libero per Windows · nessun dato raccolto</span>
+    <span><a href="https://github.com/gattoitA-lab/pulizia-pc">Sorgente</a></span>
+  </footer>
+</div>
+
+</body>
+</html>

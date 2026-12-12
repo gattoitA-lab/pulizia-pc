@@ -1,0 +1,3 @@
+﻿PuliziaPC.exe
+sha256: eda8bad9d2081e120341d9d53eba2783e78bfe44bfc5c88473f31613345adfb0
+byte: 23040
