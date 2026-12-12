@@ -110,6 +110,7 @@ details[open] summary::after{content:"–"}
 details .body{padding:0 18px 16px;color:var(--muted);font-size:14.5px}
 details .body p+p{margin-top:10px}
 
+pre.codebox{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:13px/1.65 var(--mono);color:var(--ink);overflow-x:auto;margin:12px 0 0;white-space:pre-wrap;word-break:break-word}
 footer{border-top:1px solid var(--line);padding:30px 0 60px;color:var(--muted);font-size:13.5px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
 footer a{color:var(--muted)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
@@ -149,7 +150,7 @@ footer a{color:var(--muted)}
       </a>
       <a class="btn" href="#come">Come si usa</a>
     </div>
-    <p class="fine">SHA-256: <code>0f612834695ccd0add71b8a61f0de84e9a4fd49e8f3ce6439886b37e023d9fdf</code></p>
+    <p class="fine">SHA-256: <code>f9a2ca56eefee254e24089cd87d75cfef5c7acbee3c31c9b446ecb229312f243</code></p>
   </div>
 
   <div class="mock" aria-hidden="true">
@@ -306,7 +307,7 @@ Aggiornamenti driver trovati: <span class="y">14</span>
       <h3>Se Chrome scrive "Download pericoloso bloccato"</h3>
       <p>Chrome blocca i file che possono far partire un programma: <code>.exe</code>, e anche gli archivi <code>.zip</code> che ne contengono uno. Un file di testo non può far partire niente, quindi passa sempre. Tre strade, dalla più semplice:</p>
       <ul class="list yes" style="margin-top:10px">
-        <li><b>Scarica <a href="PuliziaPC.ps1" download>PuliziaPC.ps1</a></b>: è un file di testo. Lo esegui e crea il programma sul tuo PC.</li>
+        <li><b>Scarica <a href="PuliziaPC.ps1" download>PuliziaPC.ps1</a></b>: è un file di testo. Crea il programma sul tuo PC. Non si apre con un doppio clic: serve la riga di comando, spiegata <a href="#avviso">qui sotto</a>.</li>
         <li><b>Scarica il <a href="scarica/PuliziaPC-sorgente.zip" download>codice (.zip)</a></b>: due file di testo, poi compili con un comando.</li>
         <li><b>Il <a href="https://github.com/gattoitA-lab/pulizia-pc/releases">.exe già pronto</a></b> sta su GitHub Releases. Se Chrome lo blocca, apri il pannello dei download, clic sulla freccia accanto al file, poi <b>Conserva</b>. Se "Conserva" non c'è, usa una delle due strade sopra.</li>
       </ul>
@@ -333,10 +334,13 @@ Aggiornamenti driver trovati: <span class="y">14</span>
       <p style="margin-top:14px"><b>Modo rapido: un solo file</b></p>
       <ul class="list yes" style="margin-top:8px">
         <li>Metti <code>PuliziaPC.ps1</code> in una cartella, per esempio sul Desktop.</li>
+        <li><b>Non fare doppio clic.</b> Il doppio clic apre il Blocco note: è normale, Windows non esegue i file <code>.ps1</code> così.</li>
         <li>Apri il Prompt dei comandi in quella cartella: scrivi <code>cmd</code> nella barra del percorso e premi Invio.</li>
-        <li>Scrivi <code>powershell -ExecutionPolicy Bypass -File PuliziaPC.ps1</code> e premi Invio.</li>
-        <li>Il programma esce nella stessa cartella, come <code>PuliziaPC.exe</code>.</li>
+        <li>Incolla questa riga nel Prompt e premi Invio:</li>
       </ul>
+      <pre class="codebox">powershell -ExecutionPolicy Bypass -File PuliziaPC.ps1</pre>
+      <p style="margin-top:10px"><button class="btn" id="copia" type="button">Copia il comando</button></p>
+      <p class="fine">Il programma esce nella stessa cartella, come <code>PuliziaPC.exe</code>. Poi chiede se aprirlo subito.</p>
       <p style="margin-top:14px"><b>Modo con due file</b></p>
       <ul class="list yes" style="margin-top:8px">
         <li>Crea una cartella <code>PuliziaPC</code> con dentro una cartella <code>src</code>.</li>
@@ -361,7 +365,7 @@ Aggiornamenti driver trovati: <span class="y">14</span>
         <p style="margin-top:10px"><a class="btn" href="scarica/PuliziaPC-sorgente.zip" download>Scarica il codice (.zip)</a></p>
         <p style="margin-top:10px"><a class="btn" href="https://github.com/gattoitA-lab/pulizia-pc/releases/download/v1.2/PuliziaPC.exe">Scarica il .exe già pronto</a></p>
         <p class="fine">Il <code>.exe</code> è su GitHub Releases. Chrome può bloccarlo: è senza firma.</p>
-        <p class="fine">SHA-256: <code>0f612834695ccd0add71b8a61f0de84e9a4fd49e8f3ce6439886b37e023d9fdf</code> · <a href="scarica/SHA256.txt">file SHA256.txt</a> · <a href="scarica/PuliziaPC-sorgente.cs">codice sorgente</a></p>
+        <p class="fine">SHA-256: <code>f9a2ca56eefee254e24089cd87d75cfef5c7acbee3c31c9b446ecb229312f243</code> · <a href="scarica/SHA256.txt">file SHA256.txt</a> · <a href="scarica/PuliziaPC-sorgente.cs">codice sorgente</a></p>
       </div>
       <div class="card">
         <h3><span class="ico b">Android</span></h3>
@@ -407,6 +411,19 @@ Aggiornamenti driver trovati: <span class="y">14</span>
 </section>
 
 </main>
+
+<script>
+(function(){
+  var b=document.getElementById('copia');
+  if(!b)return;
+  b.addEventListener('click',function(){
+    var testo='powershell -ExecutionPolicy Bypass -File PuliziaPC.ps1';
+    var fine=function(ok){b.textContent=ok?'Copiato!':'Copia a mano il riquadro';setTimeout(function(){b.textContent='Copia il comando'},2200)};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(testo).then(function(){fine(true)},function(){fine(false)})}
+    else{fine(false)}
+  });
+})();
+</script>
 
 <div class="wrap">
   <footer>

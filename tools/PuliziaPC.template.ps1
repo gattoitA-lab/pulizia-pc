@@ -1,11 +1,22 @@
-# Pulizia PC - crea il programma sul tuo PC, senza scaricare nessun .exe.
+# ============================================================
+#  PULIZIA PC  -  NON SI APRE CON UN DOPPIO CLIC
 #
-# Come si usa:
-#   1. Metti questo file in una cartella, per esempio sul Desktop.
-#   2. Apri il Prompt dei comandi in quella cartella (scrivi cmd nella barra del percorso).
-#   3. Scrivi:  powershell -ExecutionPolicy Bypass -File PuliziaPC.ps1
+#  Se hai fatto doppio clic e vedi questo testo nel Blocco
+#  note, e' normale: Windows non esegue i file .ps1 cosi'.
 #
-# Il programma esce nella stessa cartella, come PuliziaPC.exe.
+#  COME SI USA (30 secondi):
+#   1. Tieni questo file in una cartella (va bene il Desktop).
+#   2. Apri il Prompt dei comandi in quella cartella: scrivi
+#      cmd nella barra del percorso, poi premi Invio.
+#   3. Copia questa riga, incollala nel Prompt, premi Invio:
+#
+#      powershell -ExecutionPolicy Bypass -File PuliziaPC.ps1
+#
+#   4. Dopo pochi secondi hai PuliziaPC.exe nella stessa
+#      cartella. Il programma ti chiede se aprirlo subito.
+#
+#  Da qui in giu' c'e' il codice. Non serve leggerlo.
+# ============================================================
 
 $ErrorActionPreference = "Stop"
 
