@@ -124,6 +124,7 @@ namespace PuliziaPC
                 Aggiungi(c1.Percorsi, Path.Combine(local, "Temp"));
                 Aggiungi(c1.Percorsi, Path.Combine(local, "CrashDumps"));
                 Aggiungi(c1.Percorsi, Path.Combine(local, "D3DSCache"));
+                Aggiungi(c1.Percorsi, Path.Combine(local, "Microsoft\\DirectX Shader Cache"));
             }
             lista.Add(c1);
 
@@ -178,6 +179,33 @@ namespace PuliziaPC
 
             var c6 = new Categoria { Nome = "Cestino", Cestino = true };
             lista.Add(c6);
+
+            // Segnalazioni errori di Windows (WER): solo i rapporti, non le impostazioni.
+            string programdata = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+            var c7 = new Categoria { Nome = "Segnalazioni errori Windows", Admin = true };
+            if (!string.IsNullOrEmpty(programdata))
+            {
+                Aggiungi(c7.Percorsi, Path.Combine(programdata, "Microsoft\\Windows\\WER\\ReportQueue"));
+                Aggiungi(c7.Percorsi, Path.Combine(programdata, "Microsoft\\Windows\\WER\\ReportArchive"));
+                Aggiungi(c7.Percorsi, Path.Combine(programdata, "Microsoft\\Windows\\WER\\Temp"));
+            }
+            if (local.Length > 0)
+            {
+                Aggiungi(c7.Percorsi, Path.Combine(local, "Microsoft\\Windows\\WER\\ReportQueue"));
+                Aggiungi(c7.Percorsi, Path.Combine(local, "Microsoft\\Windows\\WER\\ReportArchive"));
+            }
+            lista.Add(c7);
+
+            // File di ottimizzazione recapito (Delivery Optimization).
+            var c8 = new Categoria { Nome = "Ottimizzazione recapito", Admin = true };
+            Aggiungi(c8.Percorsi, Path.Combine(windir,
+                "ServiceProfiles\\NetworkService\\AppData\\Local\\Microsoft\\Windows\\DeliveryOptimization\\Cache"));
+            lista.Add(c8);
+
+            // Programmi scaricati (la vecchia cartella di Internet Explorer): solo file vecchi.
+            var c9 = new Categoria { Nome = "Programmi scaricati (vecchi)", Admin = true };
+            Aggiungi(c9.Percorsi, Path.Combine(windir, "Downloaded Program Files"));
+            lista.Add(c9);
 
             _cats = lista;
             return lista;
@@ -581,6 +609,55 @@ namespace PuliziaPC
             return codice;
         }
 
+        // ---------------- Punti di ripristino e copie shadow -------------
+
+        // Elenco delle copie shadow, dalla piu' recente alla piu' vecchia.
+        internal static List<KeyValuePair<DateTime, ManagementObject>> CopieShadow(out bool letto)
+        {
+            letto = false;
+            var elenco = new List<KeyValuePair<DateTime, ManagementObject>>();
+            try
+            {
+                using (var cerca = new ManagementObjectSearcher("SELECT * FROM Win32_ShadowCopy"))
+                {
+                    using (ManagementObjectCollection res = cerca.Get())
+                    {
+                        foreach (ManagementObject mo in res)
+                        {
+                            DateTime quando = DateTime.MinValue;
+                            try { quando = ManagementDateTimeConverter.ToDateTime(Convert.ToString(mo["InstallDate"], CultureInfo.InvariantCulture)); }
+                            catch { }
+                            elenco.Add(new KeyValuePair<DateTime, ManagementObject>(quando, mo));
+                        }
+                    }
+                }
+                letto = true;
+            }
+            catch { letto = false; }
+
+            elenco.Sort(delegate (KeyValuePair<DateTime, ManagementObject> a, KeyValuePair<DateTime, ManagementObject> b)
+            {
+                return b.Key.CompareTo(a.Key);
+            });
+            return elenco;
+        }
+
+        // Cancella tutte le copie tranne la piu' recente (la prima dell'elenco).
+        internal static void EliminaCopieVecchie(List<KeyValuePair<DateTime, ManagementObject>> elenco, out int fatte, out int errori)
+        {
+            fatte = 0;
+            errori = 0;
+            for (int i = 1; i < elenco.Count; i++)
+            {
+                try
+                {
+                    elenco[i].Value.Delete();
+                    fatte++;
+                }
+                catch { errori++; }
+            }
+        }
+
         // ---------------- Utilita' ----------------
 
         internal static bool Admin()
@@ -642,8 +719,8 @@ namespace PuliziaPC
         internal Finestra()
         {
             Text = "Pulizia PC " + Program.Versione;
-            ClientSize = new Size(764, 578);
-            MinimumSize = new Size(660, 520);
+            ClientSize = new Size(764, 648);
+            MinimumSize = new Size(660, 600);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Color.FromArgb(248, 250, 253);
             Font = new Font("Segoe UI", 9f);
@@ -662,10 +739,14 @@ namespace PuliziaPC
             sotto.Bounds = new Rectangle(21, 52, 700, 20);
             Controls.Add(sotto);
 
-            AggiungiBottone("Analizza", 20, "Misura quanto spazio puoi liberare. Non cancella niente.", Analizza);
-            AggiungiBottone("Pulisci", 196, "Cancella i file temporanei, dopo la tua conferma.", Pulisci);
-            AggiungiBottone("File vecchi", 372, "Trova i file che non usi da piu' di un mese.", FileVecchi);
-            AggiungiBottone("Driver", 548, "Cerca e installa gli aggiornamenti dei driver.", Driver);
+            AggiungiBottone("Analizza", 20, 88, 44, "Misura quanto spazio puoi liberare. Non cancella niente.", Analizza);
+            AggiungiBottone("Pulisci", 196, 88, 44, "Cancella i file temporanei, dopo la tua conferma.", Pulisci);
+            AggiungiBottone("File vecchi", 372, 88, 44, "Trova i file che non usi da piu' di un mese.", FileVecchi);
+            AggiungiBottone("Driver", 548, 88, 44, "Cerca e installa gli aggiornamenti dei driver.", Driver);
+
+            AggiungiBottone("Punti di ripristino", 20, 138, 36, "Cancella i punti di ripristino vecchi e tiene il piu' recente.", PuntiRipristino);
+            AggiungiBottone("Programmi", 196, 138, 36, "Apre l'elenco dei programmi installati: da li' puoi disinstallare.", Programmi);
+            AggiungiBottone("Pulizia disco", 372, 138, 36, "Apre la Pulizia disco di Windows per le voci che gestisce solo lei.", PuliziaDisco);
 
             _log = new TextBox();
             _log.Multiline = true;
@@ -674,20 +755,20 @@ namespace PuliziaPC
             _log.BackColor = Color.White;
             _log.ForeColor = Color.FromArgb(24, 34, 48);
             _log.Font = new Font("Consolas", 9.5f);
-            _log.Bounds = new Rectangle(20, 152, 724, 348);
+            _log.Bounds = new Rectangle(20, 186, 724, 386);
             _log.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
             Controls.Add(_log);
 
             _stato = new Label();
             _stato.Text = "Pronto.";
             _stato.ForeColor = Color.FromArgb(90, 108, 132);
-            _stato.Bounds = new Rectangle(22, 512, 560, 20);
+            _stato.Bounds = new Rectangle(22, 584, 560, 20);
             _stato.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
             Controls.Add(_stato);
 
             var esci = new Button();
             esci.Text = "Chiudi";
-            esci.Bounds = new Rectangle(634, 508, 110, 30);
+            esci.Bounds = new Rectangle(634, 580, 110, 30);
             esci.Anchor = AnchorStyles.Right | AnchorStyles.Bottom;
             esci.FlatStyle = FlatStyle.System;
             esci.Click += delegate { Close(); };
@@ -702,12 +783,12 @@ namespace PuliziaPC
             Log("");
         }
 
-        private void AggiungiBottone(string testo, int x, string aiuto, Action azione)
+        private void AggiungiBottone(string testo, int x, int y, int altezza, string aiuto, Action azione)
         {
             var b = new Button();
             b.Text = testo;
-            b.Bounds = new Rectangle(x, 88, 160, 46);
-            b.Font = new Font("Segoe UI", 11f, FontStyle.Bold);
+            b.Bounds = new Rectangle(x, y, 160, altezza);
+            b.Font = new Font("Segoe UI", altezza >= 42 ? 11f : 9.5f, FontStyle.Bold);
             b.FlatStyle = FlatStyle.System;
             var tip = new ToolTip();
             tip.SetToolTip(b, aiuto);
@@ -1013,6 +1094,127 @@ namespace PuliziaPC
                 Avvisa("Cancellati " + ok + " file." + Environment.NewLine +
                        "Spazio liberato: " + Program.Formatta(liberato), "File vecchi");
             });
+        }
+
+        // ---- Punti di ripristino e copie shadow ----
+
+        private void PuntiRipristino()
+        {
+            Esegui("Punti di ripristino", delegate
+            {
+                bool letto;
+                List<KeyValuePair<DateTime, ManagementObject>> copie = Program.CopieShadow(out letto);
+
+                if (!letto)
+                {
+                    Log("Non riesco a leggere i punti di ripristino con questo permesso.");
+                    if (!Program.Admin() &&
+                        Chiedi("Per leggere e cancellare i punti di ripristino serve l'amministratore." + Environment.NewLine +
+                               "Riapro il programma con i permessi?", "Punti di ripristino"))
+                    {
+                        if (Program.Eleva()) Invoke((Action)Close);
+                        else Errore("Permesso negato.");
+                    }
+                    else
+                    {
+                        Avvisa("Windows non lascia leggere i punti di ripristino senza amministratore." + Environment.NewLine +
+                               "Chiudi il programma e riaprilo con 'Esegui come amministratore'.", "Punti di ripristino");
+                    }
+                    return;
+                }
+
+                if (copie.Count == 0)
+                {
+                    Log("Non ci sono punti di ripristino o copie shadow.");
+                    Avvisa("Non ci sono punti di ripristino o copie shadow da cancellare.", "Punti di ripristino");
+                    return;
+                }
+
+                Log("Punti di ripristino e copie shadow trovati: " + copie.Count);
+                int mostrati = 0;
+                foreach (KeyValuePair<DateTime, ManagementObject> c in copie)
+                {
+                    if (mostrati >= 6) break;
+                    mostrati++;
+                    Log("  " + (c.Key == DateTime.MinValue
+                        ? "data ignota"
+                        : c.Key.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture)));
+                }
+
+                if (copie.Count <= 1)
+                {
+                    Log("C'e' una sola copia: la tengo.");
+                    Avvisa("C'e' una sola copia: la tengo, non cancello niente.", "Punti di ripristino");
+                    return;
+                }
+
+                if (!Program.Admin())
+                {
+                    if (Chiedi("Per cancellare i punti di ripristino serve l'amministratore." + Environment.NewLine +
+                               "Riapro il programma con i permessi?", "Punti di ripristino"))
+                    {
+                        if (Program.Eleva()) Invoke((Action)Close);
+                        else Errore("Permesso negato.");
+                    }
+                    return;
+                }
+
+                if (!Chiedi("Cancello " + (copie.Count - 1) + " copie e tengo la piu' recente?" + Environment.NewLine +
+                            Environment.NewLine +
+                            "Libera spazio sul disco. Dopo, Windows non potra' piu' riportare" + Environment.NewLine +
+                            "il PC a un punto precedente. Un punto nuovo lo crea Windows da solo.", "Punti di ripristino"))
+                {
+                    Log("Nessuna copia cancellata.");
+                    return;
+                }
+
+                int fatte, errori;
+                Program.EliminaCopieVecchie(copie, out fatte, out errori);
+                Log("");
+                Log("Copie cancellate: " + fatte + " | non riuscite: " + errori + ".");
+                Avvisa("Ho cancellato " + fatte + " copie." + Environment.NewLine +
+                       "Ho tenuto la piu' recente." + Environment.NewLine + Environment.NewLine +
+                       (errori > 0 ? errori + " copie non si sono potute cancellare." : "Nessun errore."),
+                       "Punti di ripristino");
+            });
+        }
+
+        // ---- Programmi installati e Pulizia disco di Windows ----
+
+        private void Programmi()
+        {
+            try
+            {
+                var psi = new ProcessStartInfo("appwiz.cpl");
+                psi.UseShellExecute = true;
+                Process.Start(psi);
+                Log("Ho aperto l'elenco dei programmi installati.");
+                Log("Scegli un programma che non usi, poi premi Disinstalla.");
+            }
+            catch (Exception ex)
+            {
+                Errore("Non riesco ad aprire l'elenco dei programmi: " + ex.Message);
+            }
+        }
+
+        private void PuliziaDisco()
+        {
+            try
+            {
+                string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+                string unita = Path.GetPathRoot(windows);
+                var psi = new ProcessStartInfo("cleanmgr.exe", "/d " + unita.TrimEnd('\\'));
+                psi.UseShellExecute = true;
+                Process.Start(psi);
+                Log("Ho aperto la Pulizia disco di Windows.");
+                Log("Metti la spunta sulle voci e premi OK.");
+                Log("Le voci che solo Windows sa gestire: Pacchetti driver di dispositivo,");
+                Log("Antivirus Microsoft Defender, File di risorse di lingua.");
+            }
+            catch (Exception ex)
+            {
+                Errore("Non riesco ad aprire Pulizia disco: " + ex.Message);
+            }
         }
 
         // ---- Driver ----

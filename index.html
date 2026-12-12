@@ -64,8 +64,8 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--mint),var(--blue
 .win{padding:16px 16px 18px}
 .wtitle{font-weight:800;font-size:19px;letter-spacing:-.02em}
 .wsub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4}
-.wbtns{display:flex;gap:6px;margin:14px 0 12px}
-.wbtns span{flex:1;text-align:center;font-size:11px;font-weight:700;padding:9px 2px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+.wbtns{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 12px}
+.wbtns span{flex:1 1 20%;min-width:0;text-align:center;font-size:11px;font-weight:700;padding:9px 2px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
 .wlog{font:11.5px/1.75 var(--mono);color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;white-space:pre-wrap}
 .mock .g{color:var(--mint)}.mock .b{color:var(--blue)}.mock .y{color:var(--amber)}.mock .m{color:var(--muted)}
 
@@ -145,15 +145,15 @@ footer a{color:var(--muted)}
   <div>
     <span class="eyebrow">Windows 10 e 11 · un solo .exe · gratis</span>
     <h1>Svuota il disco.<br><em>Trova i file dimenticati.</em></h1>
-    <p class="lead">Un'app con quattro pulsanti: Analizza, Pulisci, File vecchi, Driver. Un solo file <code>.exe</code> da 65 KB: nessuna installazione, nessun servizio che resta acceso. I file di sistema restano dove sono.</p>
+    <p class="lead">Un'app con sette pulsanti: Analizza, Pulisci, File vecchi, Driver, Punti di ripristino, Programmi, Pulizia disco. Un solo file <code>.exe</code> da 72 KB: nessuna installazione, nessun servizio che resta acceso. I file di sistema restano dove sono.</p>
     <div class="cta">
       <a class="btn primary" href="https://github.com/gattoitA-lab/pulizia-pc/releases/download/v1.2/PuliziaPC.exe">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 19h16"/></svg>
-        <span>Scarica PuliziaPC.exe<small>Windows 10/11 · 65 KB · porta la finestra</small></span>
+        <span>Scarica PuliziaPC.exe<small>Windows 10/11 · 72 KB · porta la finestra</small></span>
       </a>
       <a class="btn" href="#avviso">Chrome lo blocca?</a>
     </div>
-    <p class="fine">SHA-256: <code>3dd18556a00b6e2e379cf1f58d82990eee3c27d887b50c548884ca3f2e322a6c</code></p>
+    <p class="fine">SHA-256: <code>dcd8aac7ca59d8e7d8b912e2825c6e45d8ba8e539381396bc5a702f5a25acd4f</code></p>
   </div>
 
   <div class="mock" aria-hidden="true">
@@ -161,13 +161,16 @@ footer a{color:var(--muted)}
     <div class="win">
       <div class="wtitle">Pulizia PC</div>
       <div class="wsub">Cancella solo i file che Windows rigenera. I file di sistema restano intatti.</div>
-      <div class="wbtns"><span>Analizza</span><span>Pulisci</span><span>File vecchi</span><span>Driver</span></div>
-      <div class="wlog"><span class="b">[1/6]</span> File temporanei utente   <span class="g">1.842 MB</span>
-<span class="b">[2/6]</span> Cache dei browser         <span class="g">620 MB</span>
-<span class="b">[3/6]</span> Temporanei di Windows     <span class="g">310 MB</span>
-<span class="b">[4/6]</span> Anteprime e icone          <span class="g">94 MB</span>
-<span class="b">[5/6]</span> Aggiornamenti             <span class="g">1.205 MB</span>
-<span class="b">[6/6]</span> Cestino                    <span class="g">37 MB</span>
+      <div class="wbtns"><span>Analizza</span><span>Pulisci</span><span>File vecchi</span><span>Driver</span><span>Ripristino</span><span>Programmi</span><span>Pulizia disco</span></div>
+      <div class="wlog"><span class="b">[1/9]</span> File temporanei utente   <span class="g">1.842 MB</span>
+<span class="b">[2/9]</span> Cache dei browser         <span class="g">620 MB</span>
+<span class="b">[3/9]</span> Temporanei di Windows     <span class="g">310 MB</span>
+<span class="b">[4/9]</span> Anteprime e icone          <span class="g">94 MB</span>
+<span class="b">[5/9]</span> Aggiornamenti             <span class="g">1.205 MB</span>
+<span class="b">[6/9]</span> Segnalazioni errori       <span class="g">210 MB</span>
+<span class="b">[7/9]</span> Ottimizzazione recapito  <span class="g">95 MB</span>
+<span class="b">[8/9]</span> Programmi scaricati      <span class="g">12 MB</span>
+<span class="b">[9/9]</span> Cestino                    <span class="g">37 MB</span>
 
 Totale liberabile: <span class="g">4.108 MB</span>
 Driver trovati: <span class="y">14</span>
@@ -179,7 +182,7 @@ Riavvio richiesto: <span class="m">sì</span></div>
 <section id="cosa">
   <div class="wrap">
     <h2>Cosa fa</h2>
-    <p class="sub">Quattro pulsanti, una cosa alla volta. Prima di cancellare, l'app chiede sempre conferma.</p>
+    <p class="sub">Sette pulsanti, una cosa alla volta. Prima di cancellare, l'app chiede sempre conferma.</p>
     <div class="grid g3">
       <div class="card">
         <h3><span class="ico">1</span>Pulisce</h3>
@@ -192,6 +195,18 @@ Riavvio richiesto: <span class="m">sì</span></div>
       <div class="card">
         <h3><span class="ico y">3</span>Driver</h3>
         <p>Cerca gli aggiornamenti firmati, li installa e alla fine chiede se riavviare il PC.</p>
+      </div>
+      <div class="card">
+        <h3><span class="ico b">4</span>Punti di ripristino</h3>
+        <p>Elenca i punti di ripristino e le copie shadow, poi cancella tutto tranne il più recente. Chiede conferma e serve l'amministratore.</p>
+      </div>
+      <div class="card">
+        <h3><span class="ico">5</span>Programmi</h3>
+        <p>Apre l'elenco dei programmi installati di Windows. Da lì disinstalli quello che non usi: è lo spazio che si libera meglio.</p>
+      </div>
+      <div class="card">
+        <h3><span class="ico y">6</span>Pulizia disco</h3>
+        <p>Apre la Pulizia disco di Windows per le voci che solo lei sa gestire: pacchetti driver, definizioni di Defender, file di lingua.</p>
       </div>
     </div>
   </div>
@@ -220,6 +235,8 @@ Riavvio richiesto: <span class="m">sì</span></div>
           <li>Cache di Chrome, Edge e Firefox (non le password, non i preferiti)</li>
           <li>Anteprime miniature e cache icone di Explorer</li>
           <li>File di aggiornamento già installati</li>
+          <li>Segnalazioni di errore di Windows, cache degli shader DirectX, file di ottimizzazione recapito</li>
+          <li>Vecchi programmi scaricati dalla cartella di Internet Explorer</li>
           <li>Cestino, solo se lo chiedi tu</li>
         </ul>
       </div>
@@ -269,7 +286,7 @@ Riavvio richiesto: <span class="m">sì</span></div>
       <div class="step">
         <div>
           <h3>Scarica PuliziaPC.exe</h3>
-          <p>Un solo file, 65 KB. Mettilo in una cartella, per esempio sul Desktop. Non c'è un installer e non si aggiunge al menu Start.</p>
+          <p>Un solo file, 72 KB. Mettilo in una cartella, per esempio sul Desktop. Non c'è un installer e non si aggiunge al menu Start.</p>
         </div>
       </div>
       <div class="step">
@@ -338,10 +355,10 @@ Riavvio richiesto: <span class="m">sì</span></div>
         <h3><span class="ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#45e0a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg></span>Windows</h3>
         <p>Pulizia del disco, file vecchi e driver.</p>
         <p style="margin-top:14px"><a class="btn primary" href="https://github.com/gattoitA-lab/pulizia-pc/releases/download/v1.2/PuliziaPC.exe">Scarica PuliziaPC.exe</a></p>
-        <p class="fine">Un solo file, 65 KB. Porta la finestra del programma, nessuna console.</p>
+        <p class="fine">Un solo file, 72 KB. Porta la finestra del programma, nessuna console.</p>
         <p style="margin-top:10px"><a class="btn" href="PuliziaPC.ps1" download>Se Chrome blocca: scarica PuliziaPC.ps1</a></p>
         <p style="margin-top:10px"><a class="btn" href="scarica/PuliziaPC-sorgente.zip" download>Scarica il codice (.zip)</a></p>
-        <p class="fine">SHA-256: <code>3dd18556a00b6e2e379cf1f58d82990eee3c27d887b50c548884ca3f2e322a6c</code> · <a href="scarica/SHA256.txt">file SHA256.txt</a> · <a href="scarica/PuliziaPC-sorgente.cs">codice sorgente</a></p>
+        <p class="fine">SHA-256: <code>dcd8aac7ca59d8e7d8b912e2825c6e45d8ba8e539381396bc5a702f5a25acd4f</code> · <a href="scarica/SHA256.txt">file SHA256.txt</a> · <a href="scarica/PuliziaPC-sorgente.cs">codice sorgente</a></p>
       </div>
       <div class="card">
         <h3><span class="ico b">Android</span></h3>
