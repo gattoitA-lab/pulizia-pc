@@ -143,7 +143,7 @@ footer a{color:var(--muted)}
     <h1>Svuota il disco.<br><em>Trova i driver vecchi.</em></h1>
     <p class="lead">Un solo file <code>.exe</code>: libera il disco, trova i file che non usi da più di un mese e aggiorna i driver. Alla fine ti chiede se riavviare. I file di sistema restano dove sono.</p>
     <div class="cta">
-      <a class="btn primary" href="scarica/PuliziaPC.zip" download>
+      <a class="btn primary" href="https://github.com/gattoitA-lab/pulizia-pc/releases/download/v1.2/PuliziaPC.zip">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 19h16"/></svg>
         <span>Scarica per Windows<small>PuliziaPC.zip · win 10/11 · gratis</small></span>
       </a>
@@ -299,8 +299,17 @@ Aggiornamenti driver trovati: <span class="y">14</span>
       </div>
     </div>
     <div class="note danger" id="avviso">
-      <h3>Perché Windows dice "file pericoloso"</h3>
-      <p>Il file non ha una firma digitale. Windows e i browser si fidano dei file firmati: un <code>.exe</code> senza firma, preso da un sito nuovo, viene segnato come sospetto. Non vuol dire che c'è un virus: vuol dire che nessuno ha pagato la firma, che costa dai 200 € all'anno. Tre modi per andare avanti.</p>
+      <h3>Perché Windows e Chrome dicono "file pericoloso"</h3>
+      <p>Il file non ha una firma digitale. Windows e i browser si fidano dei file firmati: un <code>.exe</code> senza firma, preso da un sito nuovo, viene segnato come sospetto. Non vuol dire che c'è un virus: vuol dire che nessuno ha pagato la firma, che costa dai 200 € all'anno. Chrome blocca anche gli archivi <code>.zip</code> che contengono un <code>.exe</code>.</p>
+    </div>
+    <div class="note">
+      <h3>Se Chrome scrive "Download pericoloso bloccato"</h3>
+      <p>Chrome decide in base alla reputazione del sito, non al contenuto del file. Un sito nuovo non ha reputazione. Tre strade, dalla più semplice:</p>
+      <ul class="list yes" style="margin-top:10px">
+        <li><b>Scarica da GitHub Releases</b>: <a href="https://github.com/gattoitA-lab/pulizia-pc/releases">github.com/gattoitA-lab/pulizia-pc/releases</a>. GitHub è un dominio conosciuto e Chrome lo blocca di rado.</li>
+        <li><b>Conserva il file</b>: apri il pannello dei download di Chrome, clic sulla freccia accanto al file bloccato, poi <b>Conserva</b>. Se la voce non c'è, usa un'altra strada.</li>
+        <li><b>Compila in locale</b>: scarichi solo file di testo, che Chrome non blocca, e crei tu il programma.</li>
+      </ul>
     </div>
     <div class="grid g3">
       <div class="card">
@@ -313,19 +322,22 @@ Aggiornamenti driver trovati: <span class="y">14</span>
       </div>
       <div class="card">
         <h3><span class="ico y">3 · Compila in locale</span></h3>
-        <p>Scarica il codice e crea tu il file. Il file nasce sul tuo PC, quindi nessun avviso.</p>
-        <p style="margin-top:10px"><a class="btn" href="scarica/PuliziaPC-sorgente.zip" download>Scarica il codice (.zip)</a></p>
+        <p>Scarica due file di testo e crea tu il programma. Il file nasce sul tuo PC, quindi nessun avviso di Windows e nessun blocco di Chrome.</p>
+        <p style="margin-top:10px"><a class="btn" href="build.ps1" download>Scarica build.ps1</a></p>
+        <p style="margin-top:8px"><a class="btn" href="src/Program.cs" download>Scarica Program.cs</a></p>
       </div>
     </div>
     <div class="card" style="margin-top:16px">
       <h3>Come compilare in locale</h3>
       <p>Windows ha già il compilatore dentro. Non installi niente.</p>
       <ul class="list yes" style="margin-top:12px">
-        <li>Estrai lo <code>.zip</code> in una cartella. Dentro trovi <code>build.ps1</code> e la cartella <code>src</code>.</li>
-        <li>Apri il Prompt dei comandi in quella cartella: scrivi <code>cmd</code> nella barra del percorso e premi Invio.</li>
+        <li>Crea una cartella, per esempio <code>PuliziaPC</code>. Dentro crea una cartella <code>src</code>.</li>
+        <li>Metti <code>build.ps1</code> nella cartella <code>PuliziaPC</code> e <code>Program.cs</code> dentro <code>src</code>.</li>
+        <li>Apri il Prompt dei comandi in <code>PuliziaPC</code>: scrivi <code>cmd</code> nella barra del percorso e premi Invio.</li>
         <li>Scrivi <code>powershell -ExecutionPolicy Bypass -File build.ps1</code> e premi Invio.</li>
         <li>Il programma esce in <code>scarica\PuliziaPC.exe</code>. È lo stesso codice del download.</li>
       </ul>
+      <p class="fine">Se preferisci, c'è anche il <a href="https://github.com/gattoitA-lab/pulizia-pc/releases/download/v1.2/PuliziaPC-sorgente.zip">pacchetto del codice (.zip)</a> con i due file già in ordine.</p>
     </div>
   </div>
 </section>
@@ -338,9 +350,10 @@ Aggiornamenti driver trovati: <span class="y">14</span>
       <div class="card">
         <h3><span class="ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#45e0a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg></span>Windows</h3>
         <p>Pulizia del disco, file vecchi e driver.</p>
-        <p style="margin-top:14px"><a class="btn primary" href="scarica/PuliziaPC.zip" download>Scarica PuliziaPC.zip</a></p>
-        <p style="margin-top:10px"><a class="btn" href="scarica/PuliziaPC.exe" download>Scarica solo il .exe (33 KB)</a></p>
-        <p class="fine">Il <code>.zip</code> contiene il programma, il codice e le istruzioni. Il browser lo segnala meno di un <code>.exe</code>.</p>
+        <p style="margin-top:14px"><a class="btn primary" href="https://github.com/gattoitA-lab/pulizia-pc/releases/download/v1.2/PuliziaPC.zip">Scarica da GitHub (.zip)</a></p>
+        <p style="margin-top:10px"><a class="btn" href="https://github.com/gattoitA-lab/pulizia-pc/releases/download/v1.2/PuliziaPC.exe">Scarica solo il .exe (33 KB)</a></p>
+        <p style="margin-top:10px"><a class="btn" href="#avviso">Chrome blocca? Compila in locale</a></p>
+        <p class="fine">I file stanno in <a href="https://github.com/gattoitA-lab/pulizia-pc/releases">GitHub Releases</a>. Chrome si fida di più di GitHub che di un sito nuovo.</p>
         <p class="fine">SHA-256: <code>7f659ca263f9bd6e6f58742c18ef47d677e9cfcf1f34ee996215c6c36fd2add6</code> · <a href="scarica/SHA256.txt">file SHA256.txt</a> · <a href="scarica/PuliziaPC-sorgente.cs">codice sorgente</a></p>
       </div>
       <div class="card">
