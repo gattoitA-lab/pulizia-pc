@@ -133,6 +133,7 @@ footer a{color:var(--muted)}
       <a href="#driver">Driver</a>
       <a href="#come">Come si usa</a>
       <a href="#avviso">Avviso</a>
+      <a href="#altri">macOS e Linux</a>
       <a href="#scarica">Scarica</a>
     </nav>
   </div>
@@ -380,23 +381,38 @@ Riavvio richiesto: <span class="m">sì</span></div>
 
 <section id="altri">
   <div class="wrap">
-    <h2>Android, macOS e Linux</h2>
-    <p class="sub">Oggi c'è solo la versione per Windows. Ecco perché, sistema per sistema, e cosa c'è al posto dell'app.</p>
+    <h2>macOS, Linux e Android</h2>
+    <p class="sub">Windows ha l'app con la finestra. macOS e Linux hanno uno script con le stesse funzioni, tranne l'aggiornamento automatico dei driver. Android non ha niente, e più sotto c'è il perché.</p>
     <div class="grid g3">
       <div class="card">
         <h3><span class="ico y">Android</span></h3>
         <p>Nessun APK. Un'app non può cancellare i file delle altre app e non può cambiare i driver: servirebbe il root, e i driver restano comunque bloccati. Il motivo completo è nella sezione <a href="#android">Perché non c'è un APK</a>.</p>
+        <ul class="list no" style="margin-top:12px">
+          <li>Niente pulizia dei file delle altre app</li>
+          <li>Niente aggiornamento dei driver</li>
+        </ul>
         <p style="margin-top:10px"><b>Al posto dell'app:</b> Impostazioni → Archiviazione → «Libera spazio», e Impostazioni → Aggiornamenti software.</p>
       </div>
       <div class="card">
         <h3><span class="ico b">macOS</span></h3>
-        <p>Nessun installer. Su Mac la cache dell'utente si può pulire, ma i driver non si aggiornano con un programma: li porta Apple dentro gli aggiornamenti di sistema. Un'app che promette driver su Mac non può mantenerlo.</p>
-        <p style="margin-top:10px"><b>Al posto dell'app:</b> Impostazioni di Sistema → Generali → Archiviazione, e Aggiornamento software.</p>
+        <p>Uno script con le stesse funzioni, tranne i driver: su Mac li porta Apple con gli aggiornamenti di sistema. Pulisce <code>~/Library/Caches</code>, i temporanei e il cestino, e trova i file vecchi.</p>
+        <p style="margin-top:12px"><a class="btn primary" href="portable/pulizia.sh" download>Scarica pulizia.sh</a></p>
+        <p style="margin-top:8px"><a class="btn" href="portable/PuliziaPC.command" download>Scarica PuliziaPC.command</a></p>
+        <ul class="list yes" style="margin-top:12px">
+          <li>Metti i due file nella stessa cartella, per esempio Download.</li>
+          <li>Apri il Terminale: <code>cd ~/Downloads</code>, poi <code>chmod +x pulizia.sh PuliziaPC.command</code>.</li>
+          <li>Doppio clic su <code>PuliziaPC.command</code>. Oppure scrivi <code>./pulizia.sh</code>.</li>
+        </ul>
       </div>
       <div class="card">
         <h3><span class="ico">Linux</span></h3>
-        <p>Nessun pacchetto. Su Linux la cache in <code>~/.cache</code> e i file temporanei si possono pulire, e i driver arrivano con gli aggiornamenti della distribuzione: sono la stessa cosa.</p>
-        <p style="margin-top:10px"><b>Al posto dell'app:</b> <code>rm -rf ~/.cache/*</code> per la cache, e l'aggiornamento della tua distribuzione per i driver.</p>
+        <p>Uno script POSIX che gira su ogni distribuzione: Debian, Ubuntu, Fedora, Arch, openSUSE, Alpine. Pulisce <code>~/.cache</code>, i tuoi temporanei e il cestino. I driver arrivano con gli aggiornamenti: lo script te li elenca.</p>
+        <p style="margin-top:12px"><a class="btn primary" href="portable/pulizia.sh" download>Scarica pulizia.sh</a></p>
+        <ul class="list yes" style="margin-top:12px">
+          <li>Salva il file, per esempio in Download.</li>
+          <li>Apri il Terminale: <code>cd ~/Downloads</code>, poi <code>chmod +x pulizia.sh</code>.</li>
+          <li>Avvia con <code>./pulizia.sh</code>.</li>
+        </ul>
       </div>
     </div>
   </div>

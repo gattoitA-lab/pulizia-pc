@@ -40,6 +40,24 @@ Chrome blocca i file che possono far partire un programma: `.exe` e anche gli ar
 
 Windows non esegue i `.ps1` con un doppio clic: serve una volta sola il comando nel Prompt. Le prime righe del file lo spiegano.
 
+## macOS e Linux
+
+`portable/pulizia.sh` è uno script POSIX con le stesse funzioni dell'app, tranne l'aggiornamento automatico dei driver.
+
+- **macOS**: pulisce `~/Library/Caches`, `$TMPDIR`, `~/.Trash`. I driver arrivano con gli aggiornamenti di Apple: lo script esegue `softwareupdate -l` e mostra la lista.
+- **Linux**: pulisce `~/.cache`, i file dell'utente in `/tmp` e il cestino (`~/.local/share/Trash`). Riconosce `apt`, `dnf`, `pacman`, `zypper` e `apk` e mostra gli aggiornamenti disponibili. Su Linux i driver sono gli aggiornamenti della distribuzione.
+
+Avvio su macOS e Linux:
+
+```sh
+chmod +x pulizia.sh
+./pulizia.sh
+```
+
+Su macOS c'è anche `portable/PuliziaPC.command`: doppio clic e parte.
+
+Provato con `sh -n` e con una HOME finta (analisi, file vecchi, spostamento, pulizia). Non provato su un Mac o su un Linux veri: qui c'è solo Windows.
+
 ## Pubblicare su GitHub Pages
 
 ```bash
