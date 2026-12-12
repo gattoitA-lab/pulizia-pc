@@ -24,6 +24,39 @@ $size = (Get-Item "$out\PuliziaPC.exe").Length
 "byte: $size"   | Out-File -Append -Encoding utf8 "$out\SHA256.txt"
 Copy-Item "$root\src\Program.cs" "$out\PuliziaPC-sorgente.cs" -Force
 
+# Istruzioni per chi scarica. Testo ASCII: PowerShell 5.1 legge i .ps1 in ANSI.
+$leggimi = @(
+    "Pulizia PC",
+    "",
+    "Windows dice che il file e' pericoloso perche' non ha una firma digitale.",
+    "Non e' un virus: e' l'assenza della firma. Due modi per aprirlo:",
+    "",
+    "1) Clic destro su PuliziaPC.exe, poi Proprieta, in basso spunta Sblocca, poi OK.",
+    "2) Se appare la schermata blu: Altre info, poi Esegui comunque.",
+    "",
+    "Impronta SHA-256 (deve essere uguale a quella del sito):",
+    $hash,
+    "",
+    "Il codice sorgente e' in PuliziaPC-sorgente.cs: puoi leggerlo tutto.",
+    "Per compilartelo da solo usa build.ps1 nella cartella del codice."
+)
+[System.IO.File]::WriteAllText((Join-Path $out "LEGGIMI.txt"), ($leggimi -join "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
+
+# Pacchetto .zip: il browser lo segnala meno di un .exe
+$zipExe = Join-Path $out "PuliziaPC.zip"
+if (Test-Path $zipExe) { Remove-Item $zipExe -Force }
+Compress-Archive -Path "$out\PuliziaPC.exe", "$out\SHA256.txt", "$out\LEGGIMI.txt" -DestinationPath $zipExe -Force
+
+# Pacchetto con il solo codice, per compilare in locale senza avvisi
+$zipSrc = Join-Path $out "PuliziaPC-sorgente.zip"
+if (Test-Path $zipSrc) { Remove-Item $zipSrc -Force }
+$tmp = Join-Path $env:TEMP ("pulizia-src-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path (Join-Path $tmp "src") -Force | Out-Null
+Copy-Item "$root\build.ps1" $tmp -Force
+Copy-Item "$root\src\Program.cs" (Join-Path $tmp "src") -Force
+Compress-Archive -Path (Join-Path $tmp "*") -DestinationPath $zipSrc -Force
+Remove-Item $tmp -Recurse -Force
+
 # Aggiorna impronta e peso nella pagina, cosi' non restano mai vecchi.
 $html = Join-Path $root "index.html"
 if (Test-Path $html) {

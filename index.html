@@ -129,6 +129,7 @@ footer a{color:var(--muted)}
       <a href="#sicurezza">Cosa non tocca</a>
       <a href="#driver">Driver</a>
       <a href="#android">Android</a>
+      <a href="#avviso">Avviso</a>
       <a href="#scarica">Scarica</a>
     </nav>
   </div>
@@ -142,13 +143,13 @@ footer a{color:var(--muted)}
     <h1>Svuota il disco.<br><em>Trova i driver vecchi.</em></h1>
     <p class="lead">Un solo file <code>.exe</code>: libera il disco, trova i file che non usi da più di un mese e aggiorna i driver. Alla fine ti chiede se riavviare. I file di sistema restano dove sono.</p>
     <div class="cta">
-      <a class="btn primary" href="scarica/PuliziaPC.exe" download>
+      <a class="btn primary" href="scarica/PuliziaPC.zip" download>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 19h16"/></svg>
-        <span>Scarica per Windows<small>PuliziaPC.exe · 33 KB · win 10/11</small></span>
+        <span>Scarica per Windows<small>PuliziaPC.zip · win 10/11 · gratis</small></span>
       </a>
       <a class="btn" href="#come">Come si usa</a>
     </div>
-    <p class="fine">SHA-256: <code>18007443a6294cecdf0d7a1e2fb19630276fe6c4049acaeda62859b387cf5163</code></p>
+    <p class="fine">SHA-256: <code>7f659ca263f9bd6e6f58742c18ef47d677e9cfcf1f34ee996215c6c36fd2add6</code></p>
   </div>
 
   <div class="mock" aria-hidden="true">
@@ -297,9 +298,34 @@ Aggiornamenti driver trovati: <span class="y">14</span>
         </div>
       </div>
     </div>
-    <div class="note">
-      <h3>Windows Defender mostrerà un avviso</h3>
-      <p>Un <code>.exe</code> nuovo e senza firma digitale fa scattare l'avviso "Windows ha protetto il PC". Su un file appena scaricato è normale: SmartScreen non conosce ancora quel file. Per aprirlo: <b>Altre info</b> → <b>Esegui comunque</b>. Il codice sorgente è nella pagina, così puoi leggere cosa fa prima di eseguirlo. Se non ti fidi, non eseguirlo: è la scelta giusta.</p>
+    <div class="note danger" id="avviso">
+      <h3>Perché Windows dice "file pericoloso"</h3>
+      <p>Il file non ha una firma digitale. Windows e i browser si fidano dei file firmati: un <code>.exe</code> senza firma, preso da un sito nuovo, viene segnato come sospetto. Non vuol dire che c'è un virus: vuol dire che nessuno ha pagato la firma, che costa dai 200 € all'anno. Tre modi per andare avanti.</p>
+    </div>
+    <div class="grid g3">
+      <div class="card">
+        <h3><span class="ico">1 · Sblocca il file</span></h3>
+        <p>Clic destro sul file scaricato, poi <b>Proprietà</b>. In basso spunta <b>Sblocca</b> e premi <b>OK</b>. Poi aprilo.</p>
+      </div>
+      <div class="card">
+        <h3><span class="ico b">2 · Esegui comunque</span></h3>
+        <p>Se appare la schermata blu "Windows ha protetto il PC": <b>Altre info</b>, poi <b>Esegui comunque</b>.</p>
+      </div>
+      <div class="card">
+        <h3><span class="ico y">3 · Compila in locale</span></h3>
+        <p>Scarica il codice e crea tu il file. Il file nasce sul tuo PC, quindi nessun avviso.</p>
+        <p style="margin-top:10px"><a class="btn" href="scarica/PuliziaPC-sorgente.zip" download>Scarica il codice (.zip)</a></p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Come compilare in locale</h3>
+      <p>Windows ha già il compilatore dentro. Non installi niente.</p>
+      <ul class="list yes" style="margin-top:12px">
+        <li>Estrai lo <code>.zip</code> in una cartella. Dentro trovi <code>build.ps1</code> e la cartella <code>src</code>.</li>
+        <li>Apri il Prompt dei comandi in quella cartella: scrivi <code>cmd</code> nella barra del percorso e premi Invio.</li>
+        <li>Scrivi <code>powershell -ExecutionPolicy Bypass -File build.ps1</code> e premi Invio.</li>
+        <li>Il programma esce in <code>scarica\PuliziaPC.exe</code>. È lo stesso codice del download.</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -311,9 +337,11 @@ Aggiornamenti driver trovati: <span class="y">14</span>
     <div class="grid g2">
       <div class="card">
         <h3><span class="ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#45e0a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg></span>Windows</h3>
-        <p>Pulizia del disco e controllo driver.</p>
-        <p style="margin-top:14px"><a class="btn primary" href="scarica/PuliziaPC.exe" download>Scarica PuliziaPC.exe</a></p>
-        <p class="fine">SHA-256: <code>18007443a6294cecdf0d7a1e2fb19630276fe6c4049acaeda62859b387cf5163</code> · <a href="scarica/SHA256.txt">file SHA256.txt</a> · <a href="scarica/PuliziaPC-sorgente.cs">codice sorgente</a></p>
+        <p>Pulizia del disco, file vecchi e driver.</p>
+        <p style="margin-top:14px"><a class="btn primary" href="scarica/PuliziaPC.zip" download>Scarica PuliziaPC.zip</a></p>
+        <p style="margin-top:10px"><a class="btn" href="scarica/PuliziaPC.exe" download>Scarica solo il .exe (33 KB)</a></p>
+        <p class="fine">Il <code>.zip</code> contiene il programma, il codice e le istruzioni. Il browser lo segnala meno di un <code>.exe</code>.</p>
+        <p class="fine">SHA-256: <code>7f659ca263f9bd6e6f58742c18ef47d677e9cfcf1f34ee996215c6c36fd2add6</code> · <a href="scarica/SHA256.txt">file SHA256.txt</a> · <a href="scarica/PuliziaPC-sorgente.cs">codice sorgente</a></p>
       </div>
       <div class="card">
         <h3><span class="ico b">Android</span></h3>
@@ -351,7 +379,7 @@ Aggiornamenti driver trovati: <span class="y">14</span>
     <h2>Domande</h2>
     <details><summary>Il sito di GitHub Pages installa il programma da solo?</summary><div class="body"><p>No. Un sito web non può installare nulla sul tuo PC: i browser lo impediscono, per sicurezza. GitHub Pages ospita solo il file. Il download lo avvii tu, con un doppio clic. Un sito che "installa da solo" sarebbe un rischio, non una funzione.</p></div></details>
     <details><summary>I driver si aggiornano dentro il programma?</summary><div class="body"><p>Sì. Il programma interroga il servizio Microsoft Update, lo stesso che usa Windows Update, ma senza aprire la sua finestra. Vede solo i driver firmati che Microsoft offre per il tuo PC, li scarica e li installa. Se il servizio non ha niente di nuovo, i driver più recenti stanno sul sito del produttore del PC.</p></div></details>
-    <details><summary>Il programma è firmato?</summary><div class="body"><p>No, non ha una firma digitale. Una firma costa circa 200 € all'anno. Senza firma, Windows mostra l'avviso di SmartScreen. Il codice sorgente è pubblico: puoi leggerlo tutto in pochi minuti, sono circa 600 righe.</p></div></details>
+    <details><summary>Il programma è firmato?</summary><div class="body"><p>No, non ha una firma digitale. Una firma costa dai 200 € all'anno. Senza firma, Windows mostra l'avviso di SmartScreen e il browser segnala il download. Le tre strade sono nella sezione <a href="#avviso">Avviso</a>. Il codice sorgente è pubblico: puoi leggerlo tutto in pochi minuti, sono circa 700 righe.</p></div></details>
     <details><summary>Cosa succede se due programmi usano lo stesso file temporaneo?</summary><div class="body"><p>Il file è bloccato dal sistema. Il programma non insiste: lo salta, lo conta e va avanti. Nessun file viene forzato con metodi che possono corrompere il disco.</p></div></details>
     <details><summary>Quanto spazio libera di solito?</summary><div class="body"><p>Dipende. Da 500 MB a 6 GB, di solito. La voce più grande è la cache di Windows Update dopo un aggiornamento di sistema importante. In Windows 11 esiste anche Impostazioni → Sistema → Archiviazione → Sensori, che fa una parte di questo lavoro: puoi usarlo al posto di questo programma, se preferisci.</p></div></details>
     <details><summary>Il programma invia dati da qualche parte?</summary><div class="body"><p>No. Non fa nessuna richiesta di rete e non ha telemetria. Tutto avviene sul tuo PC e finisce quando chiudi la finestra.</p></div></details>
